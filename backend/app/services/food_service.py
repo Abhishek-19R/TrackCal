@@ -28,11 +28,12 @@ class FoodService:
         current_user: CurrentUser,
         page: int = 1,
         limit: int = 20,
+        user_only: bool = False,
     ) -> FoodSearchResponse:
         """
         Search foods with current user's visibility scope.
-        System foods and cached foods are visible to all users.
-        Custom foods are visible ONLY to the user who created them.
+        When user_only=True, returns only foods saved/used by the current user.
+        Otherwise, system and cached foods are also visible.
         """
         if page < 1:
             page = 1
@@ -46,6 +47,7 @@ class FoodService:
             current_user_id=current_user.id,
             page=page,
             limit=limit,
+            user_only=user_only,
         )
 
         return FoodSearchResponse(

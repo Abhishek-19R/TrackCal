@@ -13,7 +13,7 @@ export const matchDetectedItemsWithCatalog = async (
 
   for (const item of items) {
     try {
-      const searchRes = await foodApi.search({ q: item.name, limit: 3 })
+      const searchRes = await foodApi.search({ q: item.name, limit: 3, user_only: true })
       const catalogFoods = searchRes.items || []
 
       // Look for a close name match in search results

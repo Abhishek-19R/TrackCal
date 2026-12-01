@@ -248,3 +248,39 @@ async def test_api_invalid_and_nonexistent_ids(client_with_db: AsyncClient):
 
     res_not_found_del = await client_with_db.delete(f"/api/v1/foods/{random_id}")
     assert res_not_found_del.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_api_search_user_only_excludes_system_foods(
+    client_with_db: AsyncClient, mock_db: AsyncMockDatabase
+):
+    await seed_starter_foods(db=mock_db)
+
+    # Create a user-specific food for USER1
+    await client_with_db.post(
+        "/api/v1/foods",
+        json={
+            "name": "User1 Scanned Dal Bowl",
+            "serving_sizes": [{"description": "1 bowl", "weight_g": 200.0, "is_default": True}],
+            "nutrients_per_100g": {"calories": 110.0, "protein_g": 6.5, "carbs_g": 15.0, "fat_g": 2.5},
+        },
+        headers={"X-User-ID": USER1_ID},
+    )
+
+    # With user_only=true, USER1 sees ONLY their own saved food (not starter foods)
+    res_u1 = await client_with_db.get(
+        "/api/v1/foods/search?user_only=true",
+        headers={"X-User-ID": USER1_ID},
+    )
+    assert res_u1.status_code == 200
+    data_u1 = res_u1.json()
+    assert data_u1["total"] == 1
+    assert data_u1["items"][0]["name"] == "User1 Scanned Dal Bowl"
+
+    # With user_only=true, USER2 sees 0 foods
+    res_u2 = await client_with_db.get(
+        "/api/v1/foods/search?user_only=true",
+        headers={"X-User-ID": USER2_ID},
+    )
+    assert res_u2.status_code == 200
+    assert res_u2.json()["total"] == 0

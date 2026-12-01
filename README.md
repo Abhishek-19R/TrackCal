@@ -344,10 +344,11 @@ TrackCal/
   - The current version uses an HTTP header (`X-User-ID`) to simulate user-scoped data isolation for local development.
   - **This is strictly a development mechanism, NOT a production authentication system**. It does not verify passwords, sign tokens, or defend against spoofing.
   - Production multi-user authentication (JWT / OAuth2) is planned for a subsequent phase.
-* **Client-Side AI Keys**:
-  - Gemini API keys are saved exclusively in browser `localStorage`.
-  - While this ensures keys never touch the backend server, database, or git history, note that browser `localStorage` is accessible to scripts running on that domain.
-  - Never share browser profiles on untrusted public machines when an API key is stored.
+* **Client-Side AI Keys (IndexedDB + Web Crypto)**:
+  - Gemini API keys are saved persistently in the browser's **IndexedDB** and encrypted with Web Crypto (`AES-GCM`, non-extractable `CryptoKey`) when available, with a memory-only fallback if browser storage is blocked.
+  - Keys are **never transmitted to NutriTrack's backend, never stored in MongoDB, and omitted from logs and error messages**. All Gemini requests go directly from your browser to Google's API.
+  - **Honest security scope**: Because the decryption key is automatically accessible to scripts running in the same browser origin, Web Crypto encryption protects against casual plaintext inspection (e.g., DevTools `localStorage` snooping) **but does NOT protect against XSS attacks**.
+  - **Browser-specific**: Credentials stay on the current browser and device; you will need to re-enter your key on another device or after clearing browser site data. Avoid saving keys on shared or untrusted machines.
 * **Zero Image Retention**:
   - Images submitted for photo detection are read in memory as base64, sent directly to Google's API, and discarded immediately.
   - NutriTrack has no image storage infrastructure; image bytes are never written to disk, database, or backend logs.

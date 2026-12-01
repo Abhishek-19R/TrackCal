@@ -25,12 +25,13 @@ def get_food_service(db=Depends(get_db)) -> FoodService:
     "/search",
     response_model=FoodSearchResponse,
     summary="Search food catalog",
-    description="Search system foods, cached foods, and user-owned custom foods. Never exposes other users' foods.",
+    description="Search user-owned/used foods (with user_only=true) or full catalog. Never exposes other users' foods.",
 )
 async def search_foods(
     q: Optional[str] = Query(default=None, description="Search term for food name, brand, or tags"),
     page: int = Query(default=1, ge=1, description="Page number"),
     limit: int = Query(default=20, ge=1, le=100, description="Items per page"),
+    user_only: bool = Query(default=False, description="If true, return only foods owned/saved by the current user"),
     current_user: CurrentUser = Depends(get_current_user),
     service: FoodService = Depends(get_food_service),
 ) -> FoodSearchResponse:
@@ -39,6 +40,7 @@ async def search_foods(
         current_user=current_user,
         page=page,
         limit=limit,
+        user_only=user_only,
     )
 
 

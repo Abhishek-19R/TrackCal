@@ -44,7 +44,11 @@ export const FoodDatabasePage: React.FC = () => {
   const fetchFoods = useCallback(async (query: string) => {
     setIsSearching(true)
     try {
-      const res = await foodApi.search({ q: query.trim() || undefined, limit: 50 })
+      const res = await foodApi.search({
+        q: query.trim() || undefined,
+        limit: 50,
+        user_only: true,
+      })
       setFoods(res.items)
       setTotalCount(res.total)
     } catch {
@@ -158,7 +162,7 @@ export const FoodDatabasePage: React.FC = () => {
         <div>
           <h2 className="text-xl font-bold text-slate-900">Food Catalog</h2>
           <p className="text-xs text-slate-500">
-            Curated system staples, verified database, and user-created custom foods
+            Foods you have previously logged via AI Photo/Chat or created manually
           </p>
         </div>
 
@@ -174,7 +178,7 @@ export const FoodDatabasePage: React.FC = () => {
       {/* Search & Filter Bar */}
       <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs space-y-3">
         <Input
-          placeholder="Search by food name, brand, or tag (e.g. Oats, Egg, Chicken, Banana)..."
+          placeholder="Search your saved foods (e.g. Dal, Roti, Egg, Chicken)..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           leftIcon={<Search className="w-4 h-4" />}
@@ -183,13 +187,11 @@ export const FoodDatabasePage: React.FC = () => {
 
         <div className="flex items-center justify-between flex-wrap gap-2 pt-1 text-xs">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-slate-400 font-medium mr-1">Source:</span>
+            <span className="text-slate-400 font-medium mr-1">Scope:</span>
             {(
               [
-                { id: 'all', label: 'All Catalog' },
-                { id: 'system', label: 'Curated Staples' },
-                { id: 'user', label: 'Custom Foods' },
-                { id: 'cached', label: 'Cached External' },
+                { id: 'all', label: 'All Saved Foods' },
+                { id: 'user', label: 'My Foods' },
               ] as const
             ).map((tab) => (
               <button

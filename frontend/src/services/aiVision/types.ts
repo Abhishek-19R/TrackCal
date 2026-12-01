@@ -51,6 +51,13 @@ export interface VisionProviderConfig {
   model?: string
 }
 
+export interface KeyTestResult {
+  valid: boolean
+  modelUsed?: string
+  errorType?: 'invalid_key' | 'quota_exceeded' | 'network' | 'unsupported_model' | 'unknown'
+  message: string
+}
+
 export interface VisionProvider {
   name: string
   analyzeImage(
@@ -58,5 +65,9 @@ export interface VisionProvider {
     mimeType: string,
     config: VisionProviderConfig,
     userPrompt?: string
+  ): Promise<VisionAnalysisResult>
+  analyzeText(
+    userPrompt: string,
+    config: VisionProviderConfig
   ): Promise<VisionAnalysisResult>
 }

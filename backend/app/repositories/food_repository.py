@@ -19,12 +19,23 @@ class FoodRepository:
         self.db = db
         self.collection: AsyncCollection = db.foods
 
-    def _build_access_filter(self, current_user_id: Optional[ObjectId]) -> dict:
+    def _build_access_filter(
+        self,
+        current_user_id: Optional[ObjectId],
+        user_only: bool = False,
+    ) -> dict:
         """
-        Builds the 4-tier security access filter:
-        Accessible foods are system foods, locally cached foods, or foods created by the current user.
+        Builds the security access filter:
+        - When user_only=True: returns ONLY foods created/saved by the current user
+          (no global starter/system/cached food catalog required).
+        - Otherwise: returns system foods, locally cached foods, or foods created by the current user.
         Never matches another user's custom foods.
         """
+        if user_only:
+            if current_user_id:
+                return {"created_by": current_user_id}
+            return {"_id": None}
+
         or_clauses = [
             {"is_system": True},
             {"provenance.source_type": "cached"},
@@ -40,12 +51,13 @@ class FoodRepository:
         current_user_id: Optional[ObjectId] = None,
         page: int = 1,
         limit: int = 20,
+        user_only: bool = False,
     ) -> Tuple[List[Food], int]:
         """
         Search foods with scoping rules and pagination.
         Handles both text index searches and regex fallbacks.
         """
-        access_filter = self._build_access_filter(current_user_id)
+        access_filter = self._build_access_filter(current_user_id, user_only=user_only)
         skip = (page - 1) * limit
 
         cleaned_query = query.strip() if query else ""

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import {
   AlertCircle,
   Camera,
@@ -8,8 +8,10 @@ import {
   Flame,
   KeyRound,
   Loader2,
+  MessageSquare,
   Plus,
   RefreshCw,
+  ShieldCheck,
   Sparkles,
   Trash2,
   Upload,
@@ -22,12 +24,14 @@ import { useApp } from '../../context/AppContext.tsx'
 import type { MealType } from '../../types/meal.ts'
 import {
   analyzeFoodPhoto,
+  analyzeFoodText,
   ensureCatalogFoodId,
+  getAiKeyStatus,
   getStoredAiKey,
-  hasStoredAiKey,
   recalculateItemNutrients,
   setStoredAiKey,
   type DetectedFoodItem,
+  type KeyStorageStatus,
   type VisionAnalysisResult,
   VisionKeyMissingError,
   VisionQuotaExceededError,
@@ -59,10 +63,29 @@ export const PhotoFoodScanner: React.FC<PhotoFoodScannerProps> = ({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [userContext, setUserContext] = useState('')
 
-  // Inline Key State (if user hasn't saved in Settings yet)
-  const [hasKey, setHasKey] = useState<boolean>(() => hasStoredAiKey())
+  // Persistent Key State (automatically retrieved from IndexedDB / memory fallback)
+  const [keyStatus, setKeyStatus] = useState<KeyStorageStatus | null>(null)
+  const [hasKey, setHasKey] = useState<boolean>(false)
   const [inlineKeyInput, setInlineKeyInput] = useState('')
-  const [showKeyPrompt, setShowKeyPrompt] = useState(!hasStoredAiKey())
+  const [showKeyPrompt, setShowKeyPrompt] = useState(false)
+  const [isLoadingKeyStatus, setIsLoadingKeyStatus] = useState(true)
+
+  useEffect(() => {
+    let active = true
+    void getAiKeyStatus()
+      .then((status) => {
+        if (!active) return
+        setKeyStatus(status)
+        setHasKey(status.configured)
+        setShowKeyPrompt(!status.configured)
+      })
+      .finally(() => {
+        if (active) setIsLoadingKeyStatus(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   // Analysis Result & Review State
   const [analysisResult, setAnalysisResult] = useState<VisionAnalysisResult | null>(null)
@@ -99,26 +122,35 @@ export const PhotoFoodScanner: React.FC<PhotoFoodScannerProps> = ({
     if (cameraInputRef.current) cameraInputRef.current.value = ''
   }
 
-  const handleSaveInlineKey = (e: React.FormEvent) => {
+  const handleSaveInlineKey = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!inlineKeyInput.trim()) return
-    setStoredAiKey(inlineKeyInput.trim())
-    setHasKey(true)
+    const status = await setStoredAiKey(inlineKeyInput.trim())
+    setKeyStatus(status)
+    setHasKey(status.configured)
     setShowKeyPrompt(false)
+    setInlineKeyInput('')
     setErrorMessage(null)
-    addToast('Free Gemini API key saved to device', 'success')
+    addToast(
+      status.storageMode === 'memory_only'
+        ? 'Gemini key saved for this session (memory-only fallback)'
+        : 'Gemini API key saved persistently to your browser',
+      'success'
+    )
   }
 
   const handleAnalyzePhoto = async () => {
-    if (!selectedFile) {
-      setErrorMessage('Please select or capture a photo first.')
+    const trimmedPrompt = userContext.trim()
+    if (!selectedFile && !trimmedPrompt) {
+      setErrorMessage('Please upload/capture a food photo or describe your meal in the chat box below.')
       return
     }
 
-    const key = getStoredAiKey() || inlineKeyInput.trim()
+    const storedKey = await getStoredAiKey()
+    const key = storedKey || inlineKeyInput.trim()
     if (!key) {
       setShowKeyPrompt(true)
-      setErrorMessage('A free Gemini API key is required to scan food photos.')
+      setErrorMessage('A free Gemini API key is required to analyze photos or meal descriptions.')
       return
     }
 
@@ -127,7 +159,9 @@ export const PhotoFoodScanner: React.FC<PhotoFoodScannerProps> = ({
     setIsQuotaError(false)
 
     try {
-      const result = await analyzeFoodPhoto(selectedFile, userContext.trim() || undefined, key)
+      const result = selectedFile
+        ? await analyzeFoodPhoto(selectedFile, trimmedPrompt || undefined, key)
+        : await analyzeFoodText(trimmedPrompt, key)
       setAnalysisResult(result)
       setItems(result.items)
       setStep('review')
@@ -140,7 +174,7 @@ export const PhotoFoodScanner: React.FC<PhotoFoodScannerProps> = ({
         setShowKeyPrompt(true)
         setErrorMessage(err.message)
       } else {
-        const msg = err instanceof Error ? err.message : 'Failed to analyze food photo.'
+        const msg = err instanceof Error ? err.message : 'Failed to analyze meal.'
         setErrorMessage(msg)
       }
     }
@@ -354,33 +388,72 @@ export const PhotoFoodScanner: React.FC<PhotoFoodScannerProps> = ({
             </div>
           )}
 
-          {/* Optional context text / chat accompaniment */}
+          {/* Chat / Meal Description Input (works standalone OR with photo) */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-              Add Context / Clarification (Optional)
+            <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+              <MessageSquare className="w-3.5 h-3.5 text-emerald-600" />
+              <span>
+                {selectedFile ? 'Add Context / Clarification (Optional)' : 'Or Describe Your Meal with AI Chat'}
+              </span>
             </label>
             <Input
-              placeholder="e.g. 2 whole wheat rotis, dal tadka made with 1 tsp ghee, grilled chicken breast..."
+              placeholder="e.g. 2 whole wheat rotis, 1 bowl dal tadka with 1 tsp ghee, and 100g grilled chicken..."
               value={userContext}
               onChange={(e) => setUserContext(e.target.value)}
-              maxLength={250}
-              helperText="Helps AI identify specific preparations, oil usage, or hidden ingredients accurately."
+              maxLength={300}
+              helperText={
+                selectedFile
+                  ? 'Helps AI identify specific preparations, oil usage, or hidden ingredients.'
+                  : 'No photo? Type what you ate above — Gemini will estimate portions & macros for your review.'
+              }
             />
           </div>
 
-          {/* Inline Key Setup (if missing) */}
-          {(!hasKey || showKeyPrompt) && (
+          {/* Saved Key Status Pill OR Inline Key Setup */}
+          {!isLoadingKeyStatus && hasKey && !showKeyPrompt && keyStatus?.maskedKey && (
+            <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-50/70 border border-emerald-200/80 text-[11px] text-emerald-900">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>
+                  Using saved browser key:{' '}
+                  <code className="font-mono font-bold bg-white/80 px-1.5 py-0.5 rounded border border-emerald-200">
+                    {keyStatus.maskedKey}
+                  </code>
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowKeyPrompt(true)}
+                className="text-emerald-700 hover:text-emerald-900 font-semibold underline cursor-pointer"
+              >
+                Replace
+              </button>
+            </div>
+          )}
+
+          {!isLoadingKeyStatus && (!hasKey || showKeyPrompt) && (
             <div className="rounded-xl border border-purple-200 bg-purple-50/60 p-4 space-y-2.5">
-              <div className="flex items-start gap-2">
-                <KeyRound className="w-4 h-4 text-purple-700 shrink-0 mt-0.5" />
-                <div>
-                  <h5 className="text-xs font-bold text-purple-900">
-                    Free Gemini API Key Required
-                  </h5>
-                  <p className="text-[11px] text-purple-700 mt-0.5">
-                    NutriTrack uses your private client-side API key for photo scanning. Your key resides strictly on this device and is never sent to our servers.
-                  </p>
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-start gap-2">
+                  <KeyRound className="w-4 h-4 text-purple-700 shrink-0 mt-0.5" />
+                  <div>
+                    <h5 className="text-xs font-bold text-purple-900">
+                      {hasKey ? 'Replace Browser Gemini API Key' : 'Free Gemini API Key Required (One-Time Setup)'}
+                    </h5>
+                    <p className="text-[11px] text-purple-700 mt-0.5">
+                      Saved persistently in your browser&apos;s IndexedDB so you only enter it once. Never sent to NutriTrack&apos;s backend or stored in MongoDB.
+                    </p>
+                  </div>
                 </div>
+                {hasKey && (
+                  <button
+                    type="button"
+                    onClick={() => setShowKeyPrompt(false)}
+                    className="text-[11px] text-purple-700 hover:text-purple-900 font-semibold cursor-pointer shrink-0"
+                  >
+                    Cancel
+                  </button>
+                )}
               </div>
 
               <form onSubmit={handleSaveInlineKey} className="flex gap-2 pt-1">
@@ -410,7 +483,7 @@ export const PhotoFoodScanner: React.FC<PhotoFoodScannerProps> = ({
                   onClick={onSwitchToSearch}
                   className="text-slate-600 hover:text-slate-900 font-medium cursor-pointer"
                 >
-                  Log manually instead &rarr;
+                  Use Saved Foods instead &rarr;
                 </button>
               </div>
             </div>
@@ -419,7 +492,7 @@ export const PhotoFoodScanner: React.FC<PhotoFoodScannerProps> = ({
           {/* Action Row */}
           <div className="pt-2 flex items-center justify-between gap-2">
             <Button type="button" variant="ghost" onClick={onSwitchToSearch}>
-              Search Catalog Manually
+              Your Saved Foods
             </Button>
             <div className="flex items-center gap-2">
               <Button type="button" variant="outline" onClick={onClose}>
@@ -429,10 +502,10 @@ export const PhotoFoodScanner: React.FC<PhotoFoodScannerProps> = ({
                 type="button"
                 variant="primary"
                 onClick={handleAnalyzePhoto}
-                disabled={!selectedFile}
+                disabled={!selectedFile && !userContext.trim()}
                 leftIcon={<Sparkles className="w-4 h-4" />}
               >
-                Analyze Food Photo
+                {selectedFile ? 'Analyze Food Photo' : 'Analyze Meal Chat'}
               </Button>
             </div>
           </div>

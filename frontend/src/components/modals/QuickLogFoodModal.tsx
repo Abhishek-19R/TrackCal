@@ -78,7 +78,11 @@ export const QuickLogFoodModal: React.FC<QuickLogFoodModalProps> = ({
     const delay = searchQuery.trim() ? 250 : 0
     const timer = setTimeout(async () => {
       try {
-        const res = await foodApi.search({ q: searchQuery.trim() || undefined, limit: 15 })
+        const res = await foodApi.search({
+          q: searchQuery.trim() || undefined,
+          limit: 15,
+          user_only: true,
+        })
         if (active) {
           setSearchResults(res.items)
           setSearchError(null)
@@ -272,7 +276,7 @@ export const QuickLogFoodModal: React.FC<QuickLogFoodModalProps> = ({
           </div>
         )}
 
-        {/* Mode Switcher Tabs: Search Catalog vs AI Vision Photo Scan */}
+        {/* Mode Switcher Tabs: Your Saved Foods vs AI Photo & Chat */}
         <div className="flex items-center p-1 bg-slate-100 rounded-xl">
           <button
             type="button"
@@ -284,7 +288,7 @@ export const QuickLogFoodModal: React.FC<QuickLogFoodModalProps> = ({
             }`}
           >
             <Search className="w-3.5 h-3.5" />
-            <span>Search Catalog</span>
+            <span>Your Saved Foods</span>
           </button>
           <button
             type="button"
@@ -296,7 +300,7 @@ export const QuickLogFoodModal: React.FC<QuickLogFoodModalProps> = ({
             }`}
           >
             <Camera className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Scan Food Photo</span>
+            <span>AI Photo &amp; Chat</span>
             <span className="text-[10px] px-1.5 py-0.5 bg-emerald-100 text-emerald-800 rounded font-bold uppercase tracking-wider inline-flex items-center gap-0.5">
               <Sparkles className="w-2.5 h-2.5" /> AI
             </span>
@@ -321,8 +325,8 @@ export const QuickLogFoodModal: React.FC<QuickLogFoodModalProps> = ({
         {!selectedFood ? (
           <div className="space-y-2">
             <Input
-              label="Search Food Catalog"
-              placeholder="e.g. Oatmeal, Chicken breast, Banana, Rice, Salmon..."
+              label="Search Your Previously Used Foods"
+              placeholder="e.g. Oatmeal, Chicken breast, Dal, Roti..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               leftIcon={<Search className="w-4 h-4 text-slate-400" />}
@@ -334,17 +338,28 @@ export const QuickLogFoodModal: React.FC<QuickLogFoodModalProps> = ({
               {isSearching && searchResults.length === 0 ? (
                 <div className="p-8 text-center text-xs text-slate-500 flex flex-col items-center justify-center gap-2">
                   <Loader2 className="w-5 h-5 text-emerald-600 animate-spin" />
-                  <span>Searching food catalog...</span>
+                  <span>Searching your saved foods...</span>
                 </div>
               ) : searchError ? (
                 <div className="p-4 text-center text-xs text-rose-600 bg-rose-50/50">
                   {searchError}
                 </div>
               ) : searchResults.length === 0 ? (
-                <div className="p-6 text-center text-xs text-slate-500">
-                  {searchQuery.trim()
-                    ? `No foods found matching "${searchQuery}". Try typing a staple ingredient like "egg", "rice", or "chicken".`
-                    : 'No foods available in catalog yet.'}
+                <div className="p-6 text-center text-xs text-slate-500 space-y-3">
+                  <p>
+                    {searchQuery.trim()
+                      ? `No saved foods matched "${searchQuery}". Use AI Photo & Chat to log new foods — they'll be saved here automatically!`
+                      : 'No saved foods yet. Log your first meal with AI Photo & Chat and it will appear here for quick reuse.'}
+                  </p>
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    onClick={() => setLogMode('scan')}
+                    leftIcon={<Sparkles className="w-3.5 h-3.5" />}
+                  >
+                    Log with AI Photo &amp; Chat
+                  </Button>
                 </div>
               ) : (
                 searchResults.map((food) => (

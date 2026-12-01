@@ -10,6 +10,7 @@ export interface FoodSearchParams {
   q?: string
   page?: number
   limit?: number
+  user_only?: boolean
 }
 
 export const foodApi = {
@@ -18,6 +19,7 @@ export const foodApi = {
     if (params.q) query.set('q', params.q)
     if (params.page !== undefined) query.set('page', String(params.page))
     if (params.limit !== undefined) query.set('limit', String(params.limit))
+    if (params.user_only !== undefined) query.set('user_only', String(params.user_only))
 
     const qs = query.toString()
     return apiFetch<FoodSearchResponse>(`/foods/search${qs ? `?${qs}` : ''}`)

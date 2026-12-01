@@ -3,13 +3,21 @@ import type { FC, FormEvent } from 'react'
 import {
   AlertCircle,
   Check,
+  CheckCircle2,
+  ExternalLink,
+  HardDrive,
+  Info,
   KeyRound,
   RefreshCw,
   RotateCcw,
+  ShieldCheck,
   Sliders,
   Sparkles,
+  Trash2,
   User,
   UserCheck,
+  Wifi,
+  XCircle,
 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/Card.tsx'
 import { Button } from '../components/ui/Button.tsx'
@@ -20,6 +28,14 @@ import { LoadingSpinner } from '../components/ui/LoadingSpinner.tsx'
 import { useApp } from '../context/AppContext.tsx'
 import { DEFAULT_DEV_USER_ID, getApiBaseUrl } from '../api/client.ts'
 import type { ActivityLevel, GoalType, SexType, UnitSystem } from '../types/user.ts'
+import {
+  clearStoredAiKey,
+  getAiKeyStatus,
+  setStoredAiKey,
+  testAiKey,
+  type KeyStorageStatus,
+  type KeyTestResult,
+} from '../services/aiVision/index.ts'
 
 export const SettingsPage: FC = () => {
   const {
@@ -61,13 +77,33 @@ export const SettingsPage: FC = () => {
   const [inputUserId, setInputUserId] = useState(devUserId)
   const [isRefreshingHealth, setIsRefreshingHealth] = useState(false)
 
-  // Client AI Key State
-  const [geminiKey, setGeminiKey] = useState(() => {
-    return typeof window !== 'undefined'
-      ? localStorage.getItem('nutritrack_client_gemini_key') || ''
-      : ''
+  // Client AI Key State (Persistent IndexedDB + Web Crypto)
+  const [keyStatus, setKeyStatus] = useState<KeyStorageStatus>({
+    configured: false,
+    maskedKey: null,
+    storageMode: 'indexeddb_encrypted',
+    updatedAt: null,
   })
-  const [isKeySaved, setIsKeySaved] = useState(false)
+  const [geminiKeyInput, setGeminiKeyInput] = useState('')
+  const [isLoadingKeyStatus, setIsLoadingKeyStatus] = useState(true)
+  const [isSavingKey, setIsSavingKey] = useState(false)
+  const [isTestingKey, setIsTestingKey] = useState(false)
+  const [isReplacingKey, setIsReplacingKey] = useState(false)
+  const [keyTestResult, setKeyTestResult] = useState<KeyTestResult | null>(null)
+
+  useEffect(() => {
+    let active = true
+    void getAiKeyStatus()
+      .then((status) => {
+        if (active) setKeyStatus(status)
+      })
+      .finally(() => {
+        if (active) setIsLoadingKeyStatus(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   // Synchronize state when userSettings changes
   useEffect(() => {
@@ -169,22 +205,59 @@ export const SettingsPage: FC = () => {
     addToast('Reset to default dev user ID', 'info')
   }
 
-  const handleSaveAiKey = (e: FormEvent) => {
+  const handleSaveAiKey = async (e: FormEvent) => {
     e.preventDefault()
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('nutritrack_client_gemini_key', geminiKey.trim())
-      setIsKeySaved(true)
-      setTimeout(() => setIsKeySaved(false), 2500)
-      addToast('Client AI key stored in browser storage', 'success')
+    const trimmed = geminiKeyInput.trim()
+    if (!trimmed) {
+      addToast('Please paste a valid Gemini API key', 'error')
+      return
+    }
+    setIsSavingKey(true)
+    setKeyTestResult(null)
+    try {
+      const status = await setStoredAiKey(trimmed)
+      setKeyStatus(status)
+      setGeminiKeyInput('')
+      setIsReplacingKey(false)
+      addToast(
+        status.storageMode === 'memory_only'
+          ? 'Gemini key saved for this session (memory fallback)'
+          : 'Gemini API key saved persistently to browser storage',
+        'success'
+      )
+      // Automatically test the newly saved key
+      setIsTestingKey(true)
+      const result = await testAiKey()
+      setKeyTestResult(result)
+      if (!result.valid) {
+        addToast(result.message, 'error')
+      }
+    } finally {
+      setIsSavingKey(false)
+      setIsTestingKey(false)
     }
   }
 
-  const handleClearAiKey = () => {
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('nutritrack_client_gemini_key')
-      setGeminiKey('')
-      addToast('Removed local AI key', 'info')
+  const handleTestAiKey = async () => {
+    setIsTestingKey(true)
+    setKeyTestResult(null)
+    try {
+      const result = await testAiKey()
+      setKeyTestResult(result)
+      addToast(result.message, result.valid ? 'success' : 'error')
+    } finally {
+      setIsTestingKey(false)
     }
+  }
+
+  const handleClearAiKey = async () => {
+    await clearStoredAiKey()
+    const status = await getAiKeyStatus()
+    setKeyStatus(status)
+    setGeminiKeyInput('')
+    setIsReplacingKey(false)
+    setKeyTestResult(null)
+    addToast('Removed Gemini API key from this browser', 'info')
   }
 
   if (isLoadingSettings && !userSettings) {
@@ -545,48 +618,226 @@ export const SettingsPage: FC = () => {
           </CardContent>
         </Card>
 
-        {/* Client-Side AI Storage Notice Card */}
-        <Card>
-          <CardHeader>
+        {/* Rich Client-Side Gemini API Key Management Card */}
+        <Card className="overflow-hidden">
+          <CardHeader className="border-b border-slate-100 bg-gradient-to-r from-emerald-50/60 via-white to-purple-50/40">
             <CardTitle>
               <div className="flex items-center gap-2">
-                <KeyRound className="w-5 h-5 text-purple-600" />
-                <span>Client-Side AI Integration (Optional)</span>
+                <div className="p-2 rounded-xl bg-emerald-100 text-emerald-700">
+                  <KeyRound className="w-4 h-4" />
+                </div>
+                <span>Gemini AI Photo &amp; Chat (BYOK)</span>
               </div>
-              <Badge variant="purple">Architecture Enforced</Badge>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {isLoadingKeyStatus ? (
+                  <Badge variant="slate" size="sm">Checking...</Badge>
+                ) : keyStatus.configured ? (
+                  keyTestResult ? (
+                    keyTestResult.valid ? (
+                      <Badge variant="emerald" size="sm" dot>
+                        Verified &amp; Connected
+                      </Badge>
+                    ) : (
+                      <Badge variant="rose" size="sm" dot>
+                        Check Failed
+                      </Badge>
+                    )
+                  ) : (
+                    <Badge variant="blue" size="sm" dot>
+                      Configured Locally
+                    </Badge>
+                  )
+                ) : (
+                  <Badge variant="slate" size="sm">Not Configured</Badge>
+                )}
+
+                <Badge variant="purple" size="sm">
+                  {keyStatus.storageMode === 'indexeddb_encrypted'
+                    ? 'IndexedDB (AES-GCM)'
+                    : keyStatus.storageMode === 'indexeddb_plain'
+                    ? 'IndexedDB'
+                    : 'Memory Fallback'}
+                </Badge>
+              </div>
             </CardTitle>
             <CardDescription>
-              In accordance with NutriTrack security rules, AI keys are NEVER sent to or stored on
-              the backend server.
+              Used for AI food photo scanning and natural-language meal chat. Your key stays strictly in this browser and is never sent to NutriTrack&apos;s backend or MongoDB.
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSaveAiKey} className="space-y-4">
-              <Input
-                type="password"
-                label="Gemini / OpenAI API Key (Saved to localStorage only)"
-                placeholder="AIzaSy... or sk-..."
-                value={geminiKey}
-                onChange={(e) => setGeminiKey(e.target.value)}
-                helperText="This key resides strictly in your browser storage and will only be invoked client-side for Phase 6 enhancements."
-              />
 
-              <div className="flex items-center gap-2">
-                <Button type="submit" variant="primary" size="sm">
-                  {isKeySaved ? 'Saved Locally!' : 'Save Local Key'}
-                </Button>
-                {geminiKey && (
+          <CardContent className="space-y-4 pt-5">
+            {/* Active Key Summary Panel */}
+            {keyStatus.configured && !isReplacingKey && (
+              <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-4 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" />
+                    <div>
+                      <div className="text-xs font-bold text-slate-900 flex items-center gap-2 flex-wrap">
+                        <span>Saved Browser Credential</span>
+                        <code className="font-mono text-[11px] bg-white px-2 py-0.5 rounded-lg border border-emerald-200 text-emerald-900">
+                          {keyStatus.maskedKey}
+                        </code>
+                      </div>
+                      <p className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1.5">
+                        <HardDrive className="w-3 h-3" />
+                        <span>
+                          Stored via{' '}
+                          {keyStatus.storageMode === 'indexeddb_encrypted'
+                            ? 'IndexedDB + Web Crypto AES-GCM'
+                            : keyStatus.storageMode === 'indexeddb_plain'
+                            ? 'IndexedDB'
+                            : 'Memory-only fallback (session only)'}
+                        </span>
+                        {keyStatus.updatedAt && (
+                          <span>
+                            &bull; Updated {new Date(keyStatus.updatedAt).toLocaleDateString()}
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Connection Test Result Banner */}
+                {keyTestResult && (
+                  <div
+                    className={`p-3 rounded-xl border text-xs flex items-start gap-2 ${
+                      keyTestResult.valid
+                        ? 'bg-emerald-100/70 border-emerald-200 text-emerald-900'
+                        : 'bg-rose-50 border-rose-200 text-rose-800'
+                    }`}
+                  >
+                    {keyTestResult.valid ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                    ) : (
+                      <XCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                    )}
+                    <div className="space-y-0.5">
+                      <p className="font-semibold">{keyTestResult.message}</p>
+                      {keyTestResult.errorType === 'quota_exceeded' && (
+                        <p className="text-[11px] opacity-90">
+                          Wait a minute for free-tier RPM/RPD reset, or continue logging via Your Saved Foods.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Controls: Test, Replace, Remove */}
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    onClick={handleTestAiKey}
+                    isLoading={isTestingKey}
+                    leftIcon={<Wifi className="w-3.5 h-3.5" />}
+                  >
+                    Test API Key
+                  </Button>
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={handleClearAiKey}
+                    onClick={() => {
+                      setIsReplacingKey(true)
+                      setKeyTestResult(null)
+                    }}
+                    leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
                   >
-                    Clear Key
+                    Replace Key
                   </Button>
-                )}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleClearAiKey}
+                    className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 ml-auto"
+                    leftIcon={<Trash2 className="w-3.5 h-3.5" />}
+                  >
+                    Remove Key
+                  </Button>
+                </div>
               </div>
-            </form>
+            )}
+
+            {/* Configure / Replace Form */}
+            {(!keyStatus.configured || isReplacingKey) && (
+              <form onSubmit={handleSaveAiKey} className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/50 p-4">
+                <Input
+                  type="password"
+                  label={isReplacingKey ? 'Enter Replacement Gemini API Key' : 'Configure Gemini API Key'}
+                  placeholder="Paste key from Google AI Studio (AIzaSy...)"
+                  value={geminiKeyInput}
+                  onChange={(e) => setGeminiKeyInput(e.target.value)}
+                  helperText="Only needed once per browser. Requests go directly from your browser to Google's Gemini API."
+                />
+
+                {keyTestResult && !keyTestResult.valid && (
+                  <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                    <span>{keyTestResult.message}</span>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <a
+                    href="https://aistudio.google.com/apikey"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs font-semibold text-emerald-700 hover:text-emerald-900 underline inline-flex items-center gap-1"
+                  >
+                    Get free Gemini key <ExternalLink className="w-3 h-3" />
+                  </a>
+
+                  <div className="flex items-center gap-2">
+                    {isReplacingKey && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setIsReplacingKey(false)
+                          setGeminiKeyInput('')
+                        }}
+                      >
+                        Cancel
+                      </Button>
+                    )}
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      size="sm"
+                      isLoading={isSavingKey || isTestingKey}
+                      disabled={!geminiKeyInput.trim()}
+                      leftIcon={<Check className="w-3.5 h-3.5" />}
+                    >
+                      Save &amp; Test Key
+                    </Button>
+                  </div>
+                </div>
+              </form>
+            )}
+
+            {/* Browser-Specific & Security Limitation Notice */}
+            <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 text-[11px] text-slate-600 space-y-1.5 leading-relaxed">
+              <div className="flex items-center gap-1.5 font-bold text-slate-800">
+                <Info className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                <span>Browser Storage &amp; Security Notice</span>
+              </div>
+              <ul className="list-disc pl-4 space-y-1">
+                <li>
+                  <strong>Browser-specific persistence:</strong> Your key is saved in this browser&apos;s IndexedDB. You will need to re-enter it on another device or after clearing browser site data.
+                </li>
+                <li>
+                  <strong>Zero backend exposure:</strong> The key is never transmitted to NutriTrack&apos;s FastAPI server, never stored in MongoDB, and omitted from logs and error messages.
+                </li>
+                <li>
+                  <strong>Encryption scope:</strong> Web Crypto AES-GCM encryption protects against casual plaintext inspection, but does <em>not</em> protect against XSS if malicious scripts execute in the same origin. Avoid saving keys on shared or untrusted devices.
+                </li>
+              </ul>
+            </div>
           </CardContent>
         </Card>
       </div>
