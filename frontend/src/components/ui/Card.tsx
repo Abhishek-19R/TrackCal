@@ -12,8 +12,8 @@ export const Card: React.FC<CardProps> = ({
 }) => {
   return (
     <div
-      className={`bg-white rounded-2xl border border-slate-200/80 shadow-xs transition-all duration-200 ${
-        hoverEffect ? 'hover:shadow-md hover:border-slate-300' : ''
+      className={`glass-card rounded-3xl border border-[#3c4a42]/40 transition-all duration-200 ${
+        hoverEffect ? 'hover:border-[#3c4a42]/80' : ''
       } ${className}`}
       {...props}
     >
@@ -41,7 +41,7 @@ export const CardTitle: React.FC<React.HTMLAttributes<HTMLHeadingElement>> = ({
 }) => {
   return (
     <h3
-      className={`text-lg font-semibold text-slate-900 tracking-tight flex items-center justify-between ${className}`}
+      className={`text-lg font-semibold text-[#dfe4e0] tracking-tight flex items-center justify-between ${className}`}
       {...props}
     >
       {children}
@@ -55,7 +55,7 @@ export const CardDescription: React.FC<React.HTMLAttributes<HTMLParagraphElement
   ...props
 }) => {
   return (
-    <p className={`text-xs sm:text-sm text-slate-500 mt-1 ${className}`} {...props}>
+    <p className={`text-xs sm:text-sm text-[#bbcabf] mt-1 ${className}`} {...props}>
       {children}
     </p>
   )

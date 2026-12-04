@@ -25,27 +25,27 @@ export const MacroProgressBar: React.FC<MacroProgressBarProps> = ({
   }[color]
 
   const textBadgeClasses = {
-    emerald: 'text-emerald-700 bg-emerald-50',
-    blue: 'text-sky-700 bg-sky-50',
-    amber: 'text-amber-700 bg-amber-50',
-    rose: 'text-rose-700 bg-rose-50',
+    emerald: 'text-[#4edea3] bg-emerald-500/15',
+    blue: 'text-sky-300 bg-sky-500/15',
+    amber: 'text-[#ffb95f] bg-amber-500/15',
+    rose: 'text-[#ffb2b7] bg-rose-500/15',
   }[color]
 
   return (
     <div className="w-full">
       <div className="flex items-center justify-between mb-1.5 text-xs font-medium">
-        <span className="text-slate-700 font-semibold">{label}</span>
-        <div className="flex items-center gap-1.5">
-          <span className="text-slate-900 font-bold">
+        <span className="text-[#bbcabf] font-semibold">{label}</span>
+        <div className="flex items-center gap-1.5 tabular-nums">
+          <span className="text-[#dfe4e0] font-bold">
             {Math.round(current)}
-            <span className="text-slate-400 font-normal"> / {target}{unit}</span>
+            <span className="text-[#86948a] font-normal"> / {target}{unit}</span>
           </span>
           <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${textBadgeClasses}`}>
             {percentage}%
           </span>
         </div>
       </div>
-      <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+      <div className="w-full bg-[#313633] rounded-full h-2 overflow-hidden">
         <div
           className={`h-full rounded-full transition-all duration-300 ${barColorClasses}`}
           style={{ width: `${percentage}%` }}

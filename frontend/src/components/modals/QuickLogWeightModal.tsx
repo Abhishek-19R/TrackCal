@@ -67,7 +67,7 @@ export const QuickLogWeightModal: React.FC<QuickLogWeightModalProps> = ({
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700">
+          <div className="p-3 bg-rose-950/60 border border-rose-500/40 rounded-xl text-xs text-rose-200">
             {error}
           </div>
         )}
@@ -81,7 +81,7 @@ export const QuickLogWeightModal: React.FC<QuickLogWeightModalProps> = ({
         />
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+          <label className="block text-xs font-semibold text-[#bbcabf] uppercase tracking-wider mb-1.5">
             Weight & Unit
           </label>
           <div className="flex gap-2">
@@ -96,14 +96,14 @@ export const QuickLogWeightModal: React.FC<QuickLogWeightModalProps> = ({
               className="flex-1"
               required
             />
-            <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 shrink-0">
+            <div className="inline-flex rounded-xl border border-[#3c4a42]/60 bg-[#181d1a] p-1 shrink-0">
               <button
                 type="button"
                 onClick={() => setUnit('kg')}
-                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                   unit === 'kg'
-                    ? 'bg-white text-slate-900 shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#10b981] text-[#003824]'
+                    : 'text-[#bbcabf] hover:text-[#dfe4e0]'
                 }`}
               >
                 kg
@@ -111,17 +111,17 @@ export const QuickLogWeightModal: React.FC<QuickLogWeightModalProps> = ({
               <button
                 type="button"
                 onClick={() => setUnit('lbs')}
-                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                   unit === 'lbs'
-                    ? 'bg-white text-slate-900 shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#10b981] text-[#003824]'
+                    : 'text-[#bbcabf] hover:text-[#dfe4e0]'
                 }`}
               >
                 lbs
               </button>
             </div>
           </div>
-          <p className="mt-1 text-[11px] text-slate-400">
+          <p className="mt-1 text-[11px] text-[#86948a]">
             Weight values in lbs will be automatically converted and stored as kg in the database.
           </p>
         </div>

@@ -5,37 +5,95 @@ import {
   ChevronLeft,
   ChevronRight,
   Flame,
-  Plus,
-  Trash2,
 } from 'lucide-react'
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card.tsx'
 import { Button } from '../components/ui/Button.tsx'
-import { Badge } from '../components/ui/Badge.tsx'
 import { LoadingSpinner } from '../components/ui/LoadingSpinner.tsx'
 import { QuickLogFoodModal } from '../components/modals/QuickLogFoodModal.tsx'
+import {
+  MealTimelineCard,
+  type LocalQuickLogItem,
+} from '../components/dashboard/MealTimelineCard.tsx'
 import { mealApi } from '../api/meals.ts'
+import { foodApi } from '../api/foods.ts'
 import { useApp } from '../context/AppContext.tsx'
-import type { DailyMealsSummaryResponse } from '../types/meal.ts'
-import type { MealType } from '../types/meal.ts'
+import type { DailyMealsSummaryResponse, MealType } from '../types/meal.ts'
+import type { FoodResponse } from '../types/food.ts'
 
 export const FoodLogPage: React.FC = () => {
-  const { addToast } = useApp()
+  const { addToast, targets, devUserId, healthStatus } = useApp()
   const todayStr = new Date().toISOString().split('T')[0]
 
   const [currentDate, setCurrentDate] = useState<string>(todayStr)
   const [dailyData, setDailyData] = useState<DailyMealsSummaryResponse | null>(null)
+  const [quickFoods, setQuickFoods] = useState<FoodResponse[]>([])
   const [isLoading, setIsLoading] = useState<boolean>(true)
-  const [logModal, setLogModal] = useState<{ open: boolean; mealType: MealType; mode?: 'search' | 'scan' }>({
+  const [logModal, setLogModal] = useState<{
+    open: boolean
+    mealType: MealType
+    mode?: 'search' | 'scan'
+  }>({
     open: false,
     mealType: 'breakfast',
     mode: 'search',
   })
 
+  const localQuickKey = `nutritrack_local_quick_${devUserId}_${currentDate}`
+  const [localQuickItems, setLocalQuickItems] = useState<LocalQuickLogItem[]>(() => {
+    if (typeof window === 'undefined') return []
+    try {
+      const saved = localStorage.getItem(localQuickKey)
+      return saved ? (JSON.parse(saved) as LocalQuickLogItem[]) : []
+    } catch {
+      return []
+    }
+  })
+
+  const isBackendOffline =
+    healthStatus === 'disconnected' || healthStatus === 'unhealthy'
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    try {
+      const saved = localStorage.getItem(localQuickKey)
+      setLocalQuickItems(saved ? (JSON.parse(saved) as LocalQuickLogItem[]) : [])
+    } catch {
+      setLocalQuickItems([])
+    }
+  }, [localQuickKey])
+
+  const persistLocalQuickItems = (next: LocalQuickLogItem[]) => {
+    setLocalQuickItems(next)
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(localQuickKey, JSON.stringify(next))
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  }
+
+  const handleLocalQuickAdd = (item: Omit<LocalQuickLogItem, 'id'>) => {
+    const entry: LocalQuickLogItem = {
+      ...item,
+      id: `local_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    }
+    persistLocalQuickItems([...localQuickItems, entry])
+  }
+
+  const handleRemoveLocalItem = (id: string) => {
+    persistLocalQuickItems(localQuickItems.filter((item) => item.id !== id))
+    addToast('Quick-add item removed', 'info')
+  }
+
   const fetchDayMeals = useCallback(async (date: string) => {
     setIsLoading(true)
     try {
-      const res = await mealApi.getDayMeals(date)
-      setDailyData(res)
+      const [mealsRes, foodsRes] = await Promise.all([
+        mealApi.getDayMeals(date).catch(() => null),
+        foodApi.search({ user_only: true, limit: 8 }).catch(() => null),
+      ])
+      setDailyData(mealsRes)
+      setQuickFoods(foodsRes?.items || [])
     } catch {
       setDailyData(null)
     } finally {
@@ -71,14 +129,14 @@ export const FoodLogPage: React.FC = () => {
     }
   }
 
-  const mealBuckets: { key: MealType; label: string; icon: string }[] = [
-    { key: 'breakfast', label: 'Breakfast', icon: '🍳' },
-    { key: 'lunch', label: 'Lunch', icon: '🥗' },
-    { key: 'dinner', label: 'Dinner', icon: '🍲' },
-    { key: 'snack', label: 'Snacks & Extras', icon: '🍎' },
+  const mealBuckets: { key: MealType; label: string; splitRatio: number }[] = [
+    { key: 'breakfast', label: 'Breakfast', splitRatio: 0.25 },
+    { key: 'lunch', label: 'Lunch', splitRatio: 0.35 },
+    { key: 'dinner', label: 'Dinner', splitRatio: 0.3 },
+    { key: 'snack', label: 'Snacks', splitRatio: 0.1 },
   ]
 
-  const totals = dailyData?.daily_totals || {
+  const backendTotals = dailyData?.daily_totals || {
     calories: 0,
     protein_g: 0,
     carbs_g: 0,
@@ -86,10 +144,39 @@ export const FoodLogPage: React.FC = () => {
     fiber_g: 0,
   }
 
+  const totals = {
+    calories:
+      backendTotals.calories +
+      localQuickItems.reduce((sum, i) => sum + i.calories, 0),
+    protein_g:
+      backendTotals.protein_g +
+      localQuickItems.reduce((sum, i) => sum + i.protein_g, 0),
+    carbs_g:
+      backendTotals.carbs_g +
+      localQuickItems.reduce((sum, i) => sum + i.carbs_g, 0),
+    fat_g:
+      backendTotals.fat_g + localQuickItems.reduce((sum, i) => sum + i.fat_g, 0),
+  }
+
   return (
     <div className="space-y-6">
-      {/* Date Switcher & Header */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xs">
+      {/* Page Title */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <p className="text-xs font-semibold text-[#4edea3] uppercase tracking-wider mb-1">
+            Daily Food Diary
+          </p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#dfe4e0] tracking-tight">
+            Meal Log
+          </h1>
+        </div>
+        <p className="text-xs text-[#86948a]">
+          Log via Gemini AI Quick Type, quick-add chips, or photo scan
+        </p>
+      </div>
+
+      {/* Date Switcher & Daily Totals Bar (Dark-Emerald Glassmorphic) */}
+      <div className="glass-card rounded-2xl border border-[#3c4a42]/40 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 bento-shadow">
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
@@ -100,13 +187,13 @@ export const FoodLogPage: React.FC = () => {
             <ChevronLeft className="w-4 h-4" />
           </Button>
 
-          <div className="flex items-center gap-2 px-3 py-1 bg-slate-50 border border-slate-200 rounded-xl">
-            <CalendarIcon className="w-4 h-4 text-emerald-600" />
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-[#0a0f0d]/80 border border-[#3c4a42]/60 rounded-xl">
+            <CalendarIcon className="w-4 h-4 text-[#4edea3]" />
             <input
               type="date"
               value={currentDate}
               onChange={(e) => setCurrentDate(e.target.value)}
-              className="bg-transparent text-sm font-bold text-slate-800 focus:outline-none cursor-pointer"
+              className="bg-transparent text-sm font-bold text-[#dfe4e0] focus:outline-none cursor-pointer"
             />
           </div>
 
@@ -130,27 +217,32 @@ export const FoodLogPage: React.FC = () => {
           )}
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap justify-center">
           <Button
             variant="outline"
             size="sm"
             onClick={() => setLogModal({ open: true, mealType: 'lunch', mode: 'scan' })}
-            leftIcon={<Camera className="w-4 h-4 text-emerald-600" />}
-            className="hidden sm:inline-flex"
+            leftIcon={<Camera className="w-4 h-4 text-[#4edea3]" />}
+            className="hidden sm:inline-flex rounded-full"
           >
             Scan Photo
           </Button>
 
-          {/* Daily Summary Pill */}
-          <div className="flex items-center gap-4 text-xs">
-            <div className="flex items-center gap-1.5 font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-100">
-              <Flame className="w-4 h-4 text-emerald-600" />
-              <span>{Math.round(totals.calories)} kcal Total</span>
+          <div className="flex items-center gap-3 text-xs tabular-nums">
+            <div className="flex items-center gap-1.5 font-bold text-[#4edea3] bg-emerald-500/15 px-3 py-1.5 rounded-full border border-[#4edea3]/30">
+              <Flame className="w-4 h-4 text-[#4edea3]" />
+              <span>{Math.round(totals.calories).toLocaleString()} kcal Total</span>
             </div>
-            <div className="hidden md:flex items-center gap-3 text-slate-600 font-medium">
-              <span>P: <strong className="text-slate-900">{Math.round(totals.protein_g)}g</strong></span>
-              <span>C: <strong className="text-slate-900">{Math.round(totals.carbs_g)}g</strong></span>
-              <span>F: <strong className="text-slate-900">{Math.round(totals.fat_g)}g</strong></span>
+            <div className="hidden md:flex items-center gap-2.5 text-[#bbcabf] font-medium">
+              <span>
+                P: <strong className="text-[#4edea3]">{Math.round(totals.protein_g)}g</strong>
+              </span>
+              <span>
+                C: <strong className="text-[#ffb95f]">{Math.round(totals.carbs_g)}g</strong>
+              </span>
+              <span>
+                F: <strong className="text-[#ffb2b7]">{Math.round(totals.fat_g)}g</strong>
+              </span>
             </div>
           </div>
         </div>
@@ -159,108 +251,32 @@ export const FoodLogPage: React.FC = () => {
       {isLoading ? (
         <LoadingSpinner text={`Loading meal log for ${currentDate}...`} className="py-20" />
       ) : (
-        <div className="space-y-5">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {mealBuckets.map((bucket) => {
-            const meal = dailyData?.meals.find((m) => m.meal_type === bucket.key)
-            const items = meal?.items || []
-            const mealTotals = meal?.total_nutrients || {
-              calories: 0,
-              protein_g: 0,
-              carbs_g: 0,
-              fat_g: 0,
-              fiber_g: 0,
-            }
+            const mealData = dailyData?.meals.find((m) => m.meal_type === bucket.key)
+            const recommendedCalories = Math.round(targets.calories * bucket.splitRatio)
+            const localForMeal = localQuickItems.filter((i) => i.mealType === bucket.key)
 
             return (
-              <Card key={bucket.key} className="overflow-hidden">
-                <CardHeader className="bg-slate-50/60 border-b border-slate-100 flex flex-row items-center justify-between py-3.5">
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-xl">{bucket.icon}</span>
-                    <div>
-                      <CardTitle className="text-base">{bucket.label}</CardTitle>
-                      <p className="text-xs text-slate-500 font-medium">
-                        {Math.round(mealTotals.calories)} kcal &bull; P: {mealTotals.protein_g}g &bull; C:{' '}
-                        {mealTotals.carbs_g}g &bull; F: {mealTotals.fat_g}g
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setLogModal({ open: true, mealType: bucket.key, mode: 'scan' })}
-                      leftIcon={<Camera className="w-3.5 h-3.5 text-emerald-600" />}
-                      className="text-xs py-1"
-                    >
-                      Scan
-                    </Button>
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      onClick={() => setLogModal({ open: true, mealType: bucket.key, mode: 'search' })}
-                      leftIcon={<Plus className="w-3.5 h-3.5" />}
-                      className="text-xs py-1"
-                    >
-                      Add Food
-                    </Button>
-                  </div>
-                </CardHeader>
-
-                <CardContent className="p-0">
-                  {items.length === 0 ? (
-                    <div className="p-6 text-center text-xs text-slate-400">
-                      No foods logged for {bucket.label.toLowerCase()} on this date.
-                    </div>
-                  ) : (
-                    <div className="divide-y divide-slate-100">
-                      {items.map((item) => (
-                        <div
-                          key={item.log_item_id}
-                          className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/80 transition-colors group"
-                        >
-                          <div>
-                            <p className="text-sm font-semibold text-slate-900">
-                              {item.food_name}
-                            </p>
-                            <p className="text-xs text-slate-500">
-                              {item.number_of_servings} &times; {item.serving_selected.description}{' '}
-                              ({Math.round(item.total_weight_g)}g)
-                            </p>
-                          </div>
-
-                          <div className="flex items-center justify-between sm:justify-end gap-4 text-xs">
-                            <div className="flex items-center gap-3">
-                              <span className="font-bold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg">
-                                {Math.round(item.computed_nutrients.calories)} kcal
-                              </span>
-                              <div className="hidden sm:flex items-center gap-2 text-slate-500 text-[11px]">
-                                <Badge variant="blue" size="sm">
-                                  P: {item.computed_nutrients.protein_g}g
-                                </Badge>
-                                <Badge variant="amber" size="sm">
-                                  C: {item.computed_nutrients.carbs_g}g
-                                </Badge>
-                                <Badge variant="rose" size="sm">
-                                  F: {item.computed_nutrients.fat_g}g
-                                </Badge>
-                              </div>
-                            </div>
-
-                            <button
-                              onClick={() => handleDeleteItem(item.log_item_id)}
-                              title="Delete food entry"
-                              className="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition-colors"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
+              <MealTimelineCard
+                key={bucket.key}
+                mealKey={bucket.key}
+                label={bucket.label}
+                recommendedCalories={recommendedCalories}
+                mealData={mealData}
+                localItems={localForMeal}
+                quickFoods={quickFoods}
+                targetDate={currentDate}
+                isBackendOffline={isBackendOffline}
+                onOpenLogModal={(mealType, mode) =>
+                  setLogModal({ open: true, mealType, mode })
+                }
+                onDeleteItem={handleDeleteItem}
+                onLocalQuickAdd={handleLocalQuickAdd}
+                onRemoveLocalItem={handleRemoveLocalItem}
+                onMealLogged={() => void fetchDayMeals(currentDate)}
+                addToast={addToast}
+              />
             )
           })}
         </div>

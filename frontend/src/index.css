@@ -11,23 +11,49 @@
 :root {
   --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  color-scheme: dark;
+
+  /* Centralized NutriTrack Obsidian Design Tokens */
+  --nt-bg-canvas: #0a0f0d;
+  --nt-bg-surface: rgba(17, 26, 23, 0.82);
+  --nt-bg-tile: rgba(24, 29, 26, 0.82);
+  --nt-border-subtle: rgba(60, 74, 66, 0.4);
+  --nt-text-primary: #dfe4e0;
+  --nt-text-secondary: #bbcabf;
+  --nt-text-muted: #86948a;
+  --nt-accent-emerald: #10b981;
+  --nt-accent-mint: #4edea3;
+  --nt-accent-amber: #ffb95f;
+  --nt-accent-rose: #ffb2b7;
+  --nt-accent-teal: #14b8a6;
 }
 
 body {
   margin: 0;
   padding: 0;
-  background-color: #f8faf9;
-  color: #0f172a;
+  background-color: #0a0f0d;
+  color: #dfe4e0;
   min-height: 100vh;
   font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);
 }
 
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.glass-card {
+  background: rgba(17, 26, 23, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
 .bento-shadow {
-  box-shadow: 0 4px 24px -4px rgba(15, 23, 42, 0.04), 0 1px 4px -1px rgba(15, 23, 42, 0.02);
+  box-shadow: 0 0 60px rgba(16, 185, 129, 0.05), 0 8px 32px rgba(0, 0, 0, 0.35);
 }
 
 .ring-transition {
@@ -51,21 +77,113 @@ h1, h2, h3, h4, h5, h6 {
   transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Custom scrollbar for data tables and logs */
+/* Custom scrollbar for dark obsidian surfaces */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: #0a0f0d;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #262b29;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #3c4a42;
+}
+
+/* Obsidian contrast compatibility for secondary pages & modals */
+main .bg-white,
+.obsidian-modal .bg-white {
+  background-color: rgba(24, 29, 26, 0.9);
+}
+
+main .bg-slate-50,
+main .bg-slate-50\/50,
+main .bg-slate-50\/60,
+main .bg-slate-50\/70,
+main .bg-slate-50\/80,
+main .bg-slate-50\/40,
+.obsidian-modal .bg-slate-50,
+.obsidian-modal .bg-slate-50\/50,
+.obsidian-modal .bg-slate-50\/60,
+.obsidian-modal .bg-slate-50\/70,
+.obsidian-modal .bg-slate-50\/80,
+.obsidian-modal .bg-slate-100,
+main .bg-slate-100 {
+  background-color: rgba(38, 43, 41, 0.65);
+}
+
+main .bg-emerald-50,
+main .bg-emerald-50\/60,
+main .bg-emerald-50\/80,
+.obsidian-modal .bg-emerald-50,
+.obsidian-modal .bg-emerald-50\/60,
+.obsidian-modal .bg-emerald-50\/80 {
+  background-color: rgba(16, 185, 129, 0.14);
+}
+
+main .bg-amber-50,
+main .bg-amber-50\/80,
+.obsidian-modal .bg-amber-50,
+.obsidian-modal .bg-amber-50\/80 {
+  background-color: rgba(245, 158, 11, 0.14);
+}
+
+main .bg-rose-50,
+main .bg-rose-50\/50,
+.obsidian-modal .bg-rose-50,
+.obsidian-modal .bg-rose-50\/50 {
+  background-color: rgba(244, 63, 94, 0.14);
+}
+
+main .text-slate-900,
+main .text-slate-800,
+.obsidian-modal .text-slate-900,
+.obsidian-modal .text-slate-800 {
+  color: #dfe4e0;
+}
+
+main .text-slate-700,
+main .text-slate-600,
+.obsidian-modal .text-slate-700,
+.obsidian-modal .text-slate-600 {
+  color: #bbcabf;
+}
+
+main .text-slate-500,
+.obsidian-modal .text-slate-500 {
+  color: #86948a;
+}
+
+main .text-emerald-950,
+main .text-emerald-900,
+main .text-emerald-800,
+.obsidian-modal .text-emerald-950,
+.obsidian-modal .text-emerald-900,
+.obsidian-modal .text-emerald-800 {
+  color: #4edea3;
+}
+
+main .text-rose-700,
+.obsidian-modal .text-rose-700 {
+  color: #ffb2b7;
+}
+
+main .border-slate-200,
+main .border-slate-200\/80,
+main .border-slate-100,
+.obsidian-modal .border-slate-200,
+.obsidian-modal .border-slate-200\/80,
+.obsidian-modal .border-slate-100 {
+  border-color: rgba(60, 74, 66, 0.45);
+}
+
+main .divide-slate-100 > :not(:last-child),
+.obsidian-modal .divide-slate-100 > :not(:last-child) {
+  border-color: rgba(60, 74, 66, 0.35);
 }

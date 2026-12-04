@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Camera, Droplet, Minus, Plus } from 'lucide-react'
+import { Droplet, Minus, Plus } from 'lucide-react'
 import { Badge } from '../ui/Badge.tsx'
 import type { DailyTargets } from '../../context/AppContext.tsx'
 import type { UserSettingsResponse } from '../../types/user.ts'
@@ -17,7 +17,6 @@ export interface NutritionCockpitProps {
   userSettings: UserSettingsResponse | null
   devUserId: string
   dateStr: string
-  onOpenAiScan: () => void
 }
 
 type MacroKey = 'protein' | 'carbs' | 'fats' | 'fiber'
@@ -30,7 +29,6 @@ export const NutritionCockpit: React.FC<NutritionCockpitProps> = ({
   userSettings,
   devUserId,
   dateStr,
-  onOpenAiScan,
 }) => {
   const [hoveredMacro, setHoveredMacro] = useState<MacroKey | null>(null)
   const [lockedMacro, setLockedMacro] = useState<MacroKey | null>(null)
@@ -79,14 +77,12 @@ export const NutritionCockpit: React.FC<NutritionCockpitProps> = ({
   const animatedRemaining = Math.round(useCountUp(remainingCalories))
   const animatedEaten = Math.round(useCountUp(Math.round(totals.calories)))
 
-  // Outer Macro Quadrant Tracks (r=102, circumference=640.88, quadrant=160.22, arc=144, gap=16.22)
-  const outerRadius = 102
+  const outerRadius = 104
   const outerCirc = 2 * Math.PI * outerRadius
   const quadrantArc = 144
   const quadrantStep = outerCirc / 4
 
-  // Inner Calorie Ring (r=78, circumference=490.09)
-  const innerRadius = 78
+  const innerRadius = 82
   const innerCirc = 2 * Math.PI * innerRadius
   const innerOffset = innerCirc - (innerCirc * caloriePct) / 100
 
@@ -94,13 +90,12 @@ export const NutritionCockpit: React.FC<NutritionCockpitProps> = ({
   const totalGlasses = Math.min(Math.max(Math.round(waterTarget / GLASS_ML), 8), 10)
   const filledGlasses = Math.floor(waterMl / GLASS_ML)
   const waterPct = Math.min((waterMl / waterTarget) * 100, 100)
-
-  // Bottle liquid translateY: y=92 (empty, translateY=78px) -> y=14 (full, translateY=0px)
-  const bottleTranslateY = Math.round(78 - (78 * waterPct) / 100)
+  const bottleFillHeight = Math.round((44 * waterPct) / 100)
+  const bottleFillY = 61 - bottleFillHeight
 
   const todayDisplay = new Date().toLocaleDateString('en-US', {
     weekday: 'long',
-    month: 'long',
+    month: 'short',
     day: 'numeric',
   })
 
@@ -111,9 +106,10 @@ export const NutritionCockpit: React.FC<NutritionCockpitProps> = ({
     target: number
     kcalPerGram: number
     color: string
+    glowColor: string
     textClass: string
     barClass: string
-    hoverClasses: string
+    hoverBorder: string
     offsetIndex: number
   }[] = [
     {
@@ -122,10 +118,11 @@ export const NutritionCockpit: React.FC<NutritionCockpitProps> = ({
       current: totals.protein_g,
       target: Math.max(1, targets.protein_g),
       kcalPerGram: 4,
-      color: '#10b981',
-      textClass: 'text-emerald-600',
-      barClass: 'bg-[#10b981]',
-      hoverClasses: 'hover:bg-emerald-50/40 hover:border-emerald-200',
+      color: '#10B981',
+      glowColor: 'shadow-[0_0_8px_#10B981]',
+      textClass: 'text-[#4edea3]',
+      barClass: 'bg-[#10B981]',
+      hoverBorder: 'hover:border-[#4edea3]/50',
       offsetIndex: 0,
     },
     {
@@ -134,10 +131,11 @@ export const NutritionCockpit: React.FC<NutritionCockpitProps> = ({
       current: totals.carbs_g,
       target: Math.max(1, targets.carbs_g),
       kcalPerGram: 4,
-      color: '#f59e0b',
-      textClass: 'text-amber-500',
-      barClass: 'bg-[#f59e0b]',
-      hoverClasses: 'hover:bg-amber-50/40 hover:border-amber-200',
+      color: '#F59E0B',
+      glowColor: 'shadow-[0_0_8px_#FFB95F]',
+      textClass: 'text-[#ffb95f]',
+      barClass: 'bg-[#F59E0B]',
+      hoverBorder: 'hover:border-[#ffb95f]/50',
       offsetIndex: 1,
     },
     {
@@ -146,10 +144,11 @@ export const NutritionCockpit: React.FC<NutritionCockpitProps> = ({
       current: totals.fat_g,
       target: Math.max(1, targets.fat_g),
       kcalPerGram: 9,
-      color: '#f43f5e',
-      textClass: 'text-rose-500',
-      barClass: 'bg-[#f43f5e]',
-      hoverClasses: 'hover:bg-rose-50/40 hover:border-rose-200',
+      color: '#F43F5E',
+      glowColor: 'shadow-[0_0_8px_#FF7886]',
+      textClass: 'text-[#ffb2b7]',
+      barClass: 'bg-[#F43F5E]',
+      hoverBorder: 'hover:border-[#ffb2b7]/50',
       offsetIndex: 2,
     },
     {
@@ -158,10 +157,11 @@ export const NutritionCockpit: React.FC<NutritionCockpitProps> = ({
       current: totals.fiber_g || 0,
       target: 35,
       kcalPerGram: 2,
-      color: '#14b8a6',
-      textClass: 'text-teal-500',
-      barClass: 'bg-[#14b8a6]',
-      hoverClasses: 'hover:bg-teal-50/40 hover:border-teal-200',
+      color: '#14B8A6',
+      glowColor: 'shadow-[0_0_8px_#4EDEA3]',
+      textClass: 'text-[#4edea3]',
+      barClass: 'bg-[#14B8A6]',
+      hoverBorder: 'hover:border-[#14B8A6]/50',
       offsetIndex: 3,
     },
   ]
@@ -173,16 +173,13 @@ export const NutritionCockpit: React.FC<NutritionCockpitProps> = ({
   }
 
   return (
-    <section
-      aria-label="Nutrition Cockpit"
-      className="bg-white rounded-3xl bento-shadow p-6 md:p-8 border border-slate-100/90"
-    >
-      {/* Cockpit Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+    <div className="space-y-4">
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600">
-              {todayDisplay}
+          <div className="flex items-center gap-2 flex-wrap mb-1">
+            <p className="text-xs font-semibold text-[#4edea3] uppercase tracking-wider">
+              Daily Biometric Ritual
             </p>
             {userSettings?.is_custom_override ? (
               <Badge variant="purple" size="sm">Manual Override</Badge>
@@ -192,291 +189,284 @@ export const NutritionCockpit: React.FC<NutritionCockpitProps> = ({
               <Badge variant="slate" size="sm">Baseline Defaults</Badge>
             )}
           </div>
-          <h1 className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight mt-1">
-            Today&apos;s Nutrition Cockpit
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#dfe4e0] tracking-tight">
+            Nutrition Cockpit
           </h1>
         </div>
 
-        <button
-          type="button"
-          onClick={onOpenAiScan}
-          className="inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-sm px-5 py-3 rounded-full shadow-sm transition-all active:scale-95 self-start sm:self-center cursor-pointer"
-        >
-          <Camera className="w-4 h-4" />
-          <span>AI Snap / Quick Log</span>
-        </button>
+        <div className="flex items-center gap-3">
+          <span className="text-xs sm:text-sm text-[#bbcabf] font-medium">{todayDisplay}</span>
+        </div>
       </div>
 
-      {/* Cockpit Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-6 items-center">
-        {/* Left/Center: Interactive Multi-Ring / Segmented Calorie & Macro Dial */}
-        <div className="lg:col-span-5 flex flex-col items-center justify-center">
-          <div className="relative w-64 h-64 flex items-center justify-center select-none">
-            <svg className="w-full h-full -rotate-90" viewBox="0 0 240 240">
-              {/* Outer Macro Quadrant Tracks */}
-              {macroConfigs.map((macro) => (
-                <circle
-                  key={`track-${macro.key}`}
-                  cx="120"
-                  cy="120"
-                  r={outerRadius}
-                  fill="none"
-                  stroke="#F1F5F9"
-                  strokeWidth="14"
-                  strokeLinecap="round"
-                  strokeDasharray={`${quadrantArc} ${outerCirc - quadrantArc}`}
-                  strokeDashoffset={-(macro.offsetIndex * quadrantStep)}
-                />
-              ))}
+      {/* Hero Glassmorphic Bento Card */}
+      <section
+        aria-label="Nutrition Cockpit"
+        className="glass-card rounded-[1.5rem] border border-[#3c4a42]/40 hover:border-[#3c4a42]/70 transition-colors duration-300 p-5 md:p-7 bento-shadow"
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          {/* Left: Interactive Multi-Ring Calorie & Macro Dial SVG */}
+          <div className="lg:col-span-5 flex flex-col items-center justify-center py-1">
+            <div className="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center select-none">
+              {/* Subtle emerald radial glow */}
+              <div className="absolute inset-8 rounded-full bg-[#10b981]/10 blur-2xl pointer-events-none" />
 
-              {/* Interactive Macro Progress Segments */}
-              {macroConfigs.map((macro) => {
-                const ratio = Math.min(macro.current / macro.target, 1)
-                // Show a small 6px dot/cap when 0 so each segment is still clickable/hoverable
-                const filledArc = Math.max(6, ratio * quadrantArc)
-                const isSelected = activeMacro === macro.key
-                const isDimmed = activeMacro !== null && !isSelected
-
-                return (
+              <svg className="w-full h-full -rotate-90" viewBox="0 0 240 240">
+                {/* Outer Macro Quadrant Tracks */}
+                {macroConfigs.map((macro) => (
                   <circle
-                    key={`seg-${macro.key}`}
+                    key={`track-${macro.key}`}
                     cx="120"
                     cy="120"
                     r={outerRadius}
                     fill="none"
-                    stroke={macro.color}
-                    strokeWidth={isSelected ? 18 : isDimmed ? 12 : 14}
+                    stroke="rgba(255,255,255,0.06)"
+                    strokeWidth="10"
                     strokeLinecap="round"
-                    strokeDasharray={`${filledArc} ${outerCirc - filledArc}`}
+                    strokeDasharray={`${quadrantArc} ${outerCirc - quadrantArc}`}
                     strokeDashoffset={-(macro.offsetIndex * quadrantStep)}
-                    opacity={isDimmed ? 0.3 : macro.current === 0 && !isSelected ? 0.35 : 1}
-                    className="ring-transition cursor-pointer"
+                  />
+                ))}
+
+                {/* Interactive Macro Progress Arcs */}
+                {macroConfigs.map((macro) => {
+                  const ratio = Math.min(macro.current / macro.target, 1)
+                  const filledArc = Math.max(8, ratio * quadrantArc)
+                  const isSelected = activeMacro === macro.key
+                  const isDimmed = activeMacro !== null && !isSelected
+
+                  return (
+                    <circle
+                      key={`seg-${macro.key}`}
+                      cx="120"
+                      cy="120"
+                      r={outerRadius}
+                      fill="none"
+                      stroke={macro.color}
+                      strokeWidth={isSelected ? 14 : isDimmed ? 8 : 10}
+                      strokeLinecap="round"
+                      strokeDasharray={`${filledArc} ${outerCirc - filledArc}`}
+                      strokeDashoffset={-(macro.offsetIndex * quadrantStep)}
+                      opacity={isDimmed ? 0.3 : macro.current === 0 && !isSelected ? 0.4 : 1}
+                      className="ring-transition cursor-pointer"
+                      onMouseEnter={() => setHoveredMacro(macro.key)}
+                      onMouseLeave={() => setHoveredMacro(null)}
+                      onClick={() => toggleMacroLock(macro.key)}
+                    />
+                  )
+                })}
+
+                {/* Inner Calorie Ring Track */}
+                <circle
+                  cx="120"
+                  cy="120"
+                  r={innerRadius}
+                  fill="none"
+                  stroke="rgba(255,255,255,0.06)"
+                  strokeWidth="12"
+                />
+                {/* Inner Calorie Ring Progress */}
+                <circle
+                  cx="120"
+                  cy="120"
+                  r={innerRadius}
+                  fill="none"
+                  stroke={isOverTarget ? '#FF7886' : '#4EDEA3'}
+                  strokeWidth="12"
+                  strokeLinecap="round"
+                  strokeOpacity={totals.calories > 0 ? 1 : 0.25}
+                  strokeDasharray={innerCirc}
+                  strokeDashoffset={innerOffset}
+                  className="ring-transition drop-shadow-[0_0_8px_rgba(78,222,163,0.4)]"
+                />
+              </svg>
+
+              {/* Center Readout */}
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-7 pointer-events-none">
+                {activeConfig ? (
+                  <>
+                    <span
+                      className="text-[11px] font-bold uppercase tracking-widest mb-1"
+                      style={{ color: activeConfig.color }}
+                    >
+                      {activeConfig.label}
+                    </span>
+                    <span className="text-2xl sm:text-3xl font-bold text-[#dfe4e0] tabular-nums leading-none">
+                      {Math.round(activeConfig.current)} / {Math.round(activeConfig.target)}g
+                    </span>
+                    <span className="text-xs font-semibold text-[#bbcabf] mt-1.5 tabular-nums">
+                      {Math.round(activeConfig.current * activeConfig.kcalPerGram)} kcal
+                    </span>
+                    <span
+                      className="text-[11px] font-semibold mt-1 tabular-nums"
+                      style={{ color: activeConfig.color }}
+                    >
+                      {Math.max(0, Math.round(activeConfig.target - activeConfig.current))}g left
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="text-[11px] font-medium text-[#bbcabf] uppercase tracking-widest">
+                      {isOverTarget ? 'Over Target' : 'Kcal Remaining'}
+                    </span>
+                    <span
+                      className={`text-4xl sm:text-5xl font-bold tabular-nums leading-none my-1.5 ${
+                        isOverTarget ? 'text-[#ffb2b7]' : 'text-[#dfe4e0]'
+                      }`}
+                    >
+                      {animatedRemaining.toLocaleString()}
+                    </span>
+                    <div className="flex items-center gap-1.5 mt-1">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#262b29]/80 border border-[#3c4a42]/40 text-[11px] font-medium text-[#bbcabf] tabular-nums">
+                        Eaten{' '}
+                        <strong className="text-[#4edea3] font-semibold">
+                          {animatedEaten.toLocaleString()}
+                        </strong>
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#262b29]/80 border border-[#3c4a42]/40 text-[11px] font-medium text-[#bbcabf] tabular-nums">
+                        Goal{' '}
+                        <strong className="text-[#dfe4e0] font-semibold">
+                          {targets.calories.toLocaleString()}
+                        </strong>
+                      </span>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+            <p className="text-[11px] text-[#86948a] mt-1">
+              Hover or tap any macro ring or card to inspect
+            </p>
+          </div>
+
+          {/* Right: 2x2 Macro Glass Cards + Interactive Hydration Tracker */}
+          <div className="lg:col-span-7 flex flex-col gap-4">
+            {/* 2x2 Macro Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {macroConfigs.map((macro) => {
+                const pct = Math.min(Math.round((macro.current / macro.target) * 100), 100)
+                const remaining = Math.max(0, Math.round(macro.target - macro.current))
+                const isSelected = activeMacro === macro.key
+
+                return (
+                  <button
+                    key={macro.key}
+                    type="button"
                     onMouseEnter={() => setHoveredMacro(macro.key)}
                     onMouseLeave={() => setHoveredMacro(null)}
                     onClick={() => toggleMacroLock(macro.key)}
-                  />
-                )
-              })}
-
-              {/* Inner Calorie Ring */}
-              <circle
-                cx="120"
-                cy="120"
-                r={innerRadius}
-                fill="none"
-                stroke="#F8FAF9"
-                strokeWidth="10"
-              />
-              <circle
-                cx="120"
-                cy="120"
-                r={innerRadius}
-                fill="none"
-                stroke={isOverTarget ? '#F43F5E' : '#10b981'}
-                strokeWidth="10"
-                strokeLinecap="round"
-                strokeOpacity={totals.calories > 0 ? 0.45 : 0.15}
-                strokeDasharray={innerCirc}
-                strokeDashoffset={innerOffset}
-                className="ring-transition"
-              />
-            </svg>
-
-            {/* Dynamic Center Readout */}
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-7 pointer-events-none">
-              {activeConfig ? (
-                <>
-                  <span
-                    className="text-[11px] font-bold uppercase tracking-wider mb-0.5"
-                    style={{ color: activeConfig.color }}
-                  >
-                    {activeConfig.label}
-                  </span>
-                  <span className="text-2xl font-extrabold text-slate-900 tracking-tight tabular-nums">
-                    {Math.round(activeConfig.current)} / {Math.round(activeConfig.target)}g
-                  </span>
-                  <span className="text-xs font-semibold text-slate-500 mt-0.5 tabular-nums">
-                    {Math.round(activeConfig.current * activeConfig.kcalPerGram)} kcal
-                  </span>
-                  <span
-                    className="text-[11px] font-semibold mt-1 tabular-nums"
-                    style={{ color: activeConfig.color }}
-                  >
-                    {Math.max(0, Math.round(activeConfig.target - activeConfig.current))}g remaining
-                  </span>
-                </>
-              ) : (
-                <>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">
-                    Daily Budget
-                  </span>
-                  <span
-                    className={`text-3xl font-extrabold tracking-tight tabular-nums ${
-                      isOverTarget ? 'text-rose-600' : 'text-slate-900'
+                    className={`text-left bg-[#181d1a]/80 border rounded-2xl p-4 transition-all duration-200 cursor-pointer ${
+                      macro.hoverBorder
+                    } ${
+                      isSelected
+                        ? 'border-[#4edea3]/60 bg-[#1c211e]'
+                        : 'border-[#3c4a42]/40'
                     }`}
                   >
-                    {animatedRemaining.toLocaleString()}
-                  </span>
-                  <span className="text-xs font-semibold text-slate-500 mt-0.5">
-                    {isOverTarget ? 'Kcal Over Goal' : 'Kcal Remaining'}
-                  </span>
-                  <span className="text-[11px] font-semibold text-emerald-600 mt-1 tabular-nums">
-                    {caloriePct}% of daily goal
-                  </span>
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* Summary Pills */}
-          <div className="flex items-center justify-center gap-3 mt-4 w-full">
-            <div className="flex items-center gap-2 bg-slate-50 px-4 py-2 rounded-full border border-slate-100">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-              <span className="text-xs font-medium text-slate-500">Eaten</span>
-              <span className="text-sm font-bold text-slate-900 tabular-nums">
-                {animatedEaten.toLocaleString()} kcal
-              </span>
-            </div>
-            <div className="flex items-center gap-2 bg-slate-50 px-4 py-2 rounded-full border border-slate-100">
-              <span className="w-2.5 h-2.5 rounded-full bg-slate-300" />
-              <span className="text-xs font-medium text-slate-500">Goal</span>
-              <span className="text-sm font-bold text-slate-900 tabular-nums">
-                {targets.calories.toLocaleString()} kcal
-              </span>
-            </div>
-          </div>
-          <p className="text-[11px] text-slate-400 mt-2">
-            Hover or tap any macro ring or card to inspect
-          </p>
-        </div>
-
-        {/* Right Side: Interactive Macro Cards + Animated SVG Hydration Bottle */}
-        <div className="lg:col-span-7 space-y-5">
-          {/* Interactive Macros Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            {macroConfigs.map((macro) => {
-              const pct = Math.min(Math.round((macro.current / macro.target) * 100), 100)
-              const remaining = Math.max(0, Math.round(macro.target - macro.current))
-              const kcalContrib = Math.round(macro.current * macro.kcalPerGram)
-              const isSelected = activeMacro === macro.key
-
-              return (
-                <button
-                  key={macro.key}
-                  type="button"
-                  onMouseEnter={() => setHoveredMacro(macro.key)}
-                  onMouseLeave={() => setHoveredMacro(null)}
-                  onClick={() => toggleMacroLock(macro.key)}
-                  className={`text-left bg-slate-50/70 rounded-2xl p-4 border transition-all duration-200 cursor-pointer ${
-                    macro.hoverClasses
-                  } ${
-                    isSelected
-                      ? '-translate-y-0.5 shadow-md border-slate-300 bg-white'
-                      : 'border-slate-100'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className="w-2.5 h-2.5 rounded-full"
-                        style={{ backgroundColor: macro.color }}
-                      />
-                      <span className="text-sm font-semibold text-slate-800">{macro.label}</span>
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`w-2.5 h-2.5 rounded-full ${macro.glowColor}`}
+                          style={{ backgroundColor: macro.color }}
+                        />
+                        <span className="text-sm font-semibold text-[#dfe4e0]">{macro.label}</span>
+                      </div>
+                      <span className={`text-xs font-semibold tabular-nums ${macro.textClass}`}>
+                        {pct}%
+                      </span>
                     </div>
-                    <span className={`text-xs font-bold tabular-nums ${macro.textClass}`}>
-                      {Math.round(macro.current)} / {Math.round(macro.target)}g
-                    </span>
-                  </div>
-                  <div className="w-full h-2.5 bg-slate-200/70 rounded-full overflow-hidden">
-                    <div
-                      className={`h-full ${macro.barClass} rounded-full transition-all duration-500`}
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                  <p className="text-[11px] text-slate-500 mt-2 tabular-nums">
-                    {remaining}g remaining &bull; {kcalContrib} kcal
-                  </p>
-                </button>
-              )
-            })}
-          </div>
+                    <div className="flex items-baseline justify-between mb-2">
+                      <span className="text-xl font-bold text-[#dfe4e0] tabular-nums">
+                        {Math.round(macro.current)}g
+                      </span>
+                      <span className="text-[11px] text-[#86948a] tabular-nums">
+                        / {Math.round(macro.target)}g ({remaining}g left)
+                      </span>
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-[#313633] overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${macro.barClass} transition-all duration-500`}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
 
-          {/* Animated SVG Hydration Bottle & Clickable 250ml Glasses */}
-          <div className="bg-slate-50/70 rounded-2xl p-4 sm:p-5 border border-slate-100">
-            <div className="flex flex-col sm:flex-row items-center gap-5">
-              {/* Animated SVG Hydration Bottle */}
-              <div className="flex items-center gap-4 shrink-0">
-                <div className="relative w-14 h-22 flex items-center justify-center">
-                  <svg className="w-full h-full" viewBox="0 0 64 96" aria-hidden="true">
+            {/* Interactive Hydration Tracker */}
+            <div className="bg-[#181d1a]/80 border border-[#3c4a42]/40 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex items-center gap-4">
+                {/* Animated Glowing Teal Bottle SVG */}
+                <div className="relative w-12 h-16 shrink-0 flex items-center justify-center">
+                  <svg
+                    className="w-12 h-16 drop-shadow-[0_0_12px_rgba(20,184,166,0.35)]"
+                    fill="none"
+                    viewBox="0 0 48 64"
+                    aria-hidden="true"
+                  >
                     <defs>
-                      <clipPath id="bottleClip">
-                        <path d="M24 10H40V18C40 21 48 25 48 34V82C48 87.5228 43.5228 92 38 92H26C20.4772 92 16 87.5228 16 82V34C16 25 24 21 24 18V10Z" />
+                      <clipPath id="obsidian-bottle-clip">
+                        <path d="M11.5 19L16 14V10H32V14L36.5 19V56C36.5 58.4853 34.4853 60.5 32 60.5H16C13.5147 60.5 11.5 58.4853 11.5 56V19Z" />
                       </clipPath>
                     </defs>
-                    <rect fill="#94A3B8" height="6" rx="2" width="18" x="23" y="3" />
-                    <path
-                      d="M24 10H40V18C40 21 48 25 48 34V82C48 87.5228 43.5228 92 38 92H26C20.4772 92 16 87.5228 16 82V34C16 25 24 21 24 18V10Z"
-                      fill="#FFFFFF"
-                      stroke="#CBD5E1"
-                      strokeWidth="2"
+                    <rect
+                      fill="#262b29"
+                      height="5"
+                      rx="2"
+                      stroke="#3c4a42"
+                      strokeWidth="1.5"
+                      width="14"
+                      x="17"
+                      y="2"
                     />
-                    <g clipPath="url(#bottleClip)">
-                      <g
-                        className="bottle-fill-group"
-                        style={{ transform: `translateY(${bottleTranslateY}px)` }}
-                      >
-                        <path
-                          className="bottle-wave"
-                          d="M0 6 Q 16 0, 32 6 T 64 6 T 96 6 T 128 6 V 96 H 0 Z"
-                          fill="#14B8A6"
-                          fillOpacity="0.35"
-                        />
-                        <path
-                          className="bottle-wave"
-                          d="M0 8 Q 16 14, 32 8 T 64 8 T 96 8 T 128 8 V 96 H 0 Z"
-                          fill="#14B8A6"
-                          fillOpacity="0.65"
-                          style={{ animationDuration: '2.4s' }}
-                        />
-                      </g>
+                    <path
+                      d="M15 9C15 7.89543 15.8954 7 17 7H31C32.1046 7 33 7.89543 33 9V13L38 18V56C38 59.3137 35.3137 62 32 62H16C12.6863 62 10 59.3137 10 56V18L15 13V9Z"
+                      fill="#0f1412"
+                      stroke="#3c4a42"
+                      strokeWidth="1.5"
+                    />
+                    <g clipPath="url(#obsidian-bottle-clip)">
+                      <rect
+                        className="transition-all duration-500"
+                        fill="#14B8A6"
+                        fillOpacity="0.85"
+                        height={bottleFillHeight}
+                        width="28"
+                        x="10"
+                        y={bottleFillY}
+                      />
                     </g>
-                    <path
-                      d="M21 36V78"
-                      stroke="#FFFFFF"
-                      strokeLinecap="round"
-                      strokeOpacity="0.7"
-                      strokeWidth="2.5"
-                    />
                   </svg>
                 </div>
 
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="text-sm font-bold text-slate-900">Hydration</h2>
-                    <span className="text-xs font-bold text-teal-600 bg-teal-500/10 px-2 py-0.5 rounded-full tabular-nums">
+                    <span className="text-sm font-semibold text-[#dfe4e0]">Hydration</span>
+                    <span className="px-2 py-0.5 rounded-full bg-teal-500/15 text-[#4edea3] text-[11px] font-medium">
                       {Math.round(waterPct)}%
                     </span>
                   </div>
-                  <p className="text-xs font-semibold text-slate-700 mt-0.5 tabular-nums">
-                    {waterMl.toLocaleString()} / {waterTarget.toLocaleString()} ml
+                  <p className="text-lg font-bold text-[#dfe4e0] tabular-nums mt-0.5">
+                    {waterMl.toLocaleString()}{' '}
+                    <span className="text-xs font-normal text-[#86948a]">
+                      / {waterTarget.toLocaleString()} ml
+                    </span>
                   </p>
-                  <p className="text-[11px] text-slate-400 mt-0.5 tabular-nums">
-                    {filledGlasses} of {totalGlasses} glasses (250ml)
-                  </p>
-                  <div className="flex items-center gap-1.5 mt-2">
+                  <div className="flex items-center gap-1.5 mt-1.5">
                     <button
                       type="button"
                       onClick={() => updateWater(waterMl - GLASS_ML)}
                       disabled={waterMl <= 0}
                       aria-label="Remove 250ml water"
-                      className="p-1 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+                      className="p-1 rounded-lg border border-[#3c4a42]/60 bg-[#262b29] text-[#bbcabf] hover:text-[#dfe4e0] disabled:opacity-40 cursor-pointer"
                     >
                       <Minus className="w-3 h-3" />
                     </button>
                     <button
                       type="button"
                       onClick={() => updateWater(waterMl + GLASS_ML)}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700 bg-teal-500/10 hover:bg-teal-500/20 px-2.5 py-1 rounded-full transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#4edea3] bg-emerald-500/15 hover:bg-emerald-500/25 px-2.5 py-1 rounded-full transition-colors cursor-pointer"
                     >
                       <Plus className="w-3 h-3" />
                       250ml
@@ -485,8 +475,12 @@ export const NutritionCockpit: React.FC<NutritionCockpitProps> = ({
                 </div>
               </div>
 
-              {/* Clickable 250ml Water Glasses */}
-              <div className="grid grid-cols-4 sm:grid-cols-5 lg:grid-cols-4 xl:grid-cols-8 gap-2 w-full">
+              {/* Clickable Water Glasses — symmetrical grid so 10th droplet never wraps alone */}
+              <div
+                className={`grid gap-1.5 ${
+                  totalGlasses <= 8 ? 'grid-cols-4' : 'grid-cols-5'
+                }`}
+              >
                 {Array.from({ length: totalGlasses }).map((_, idx) => {
                   const isFilled = idx < filledGlasses
                   return (
@@ -501,14 +495,14 @@ export const NutritionCockpit: React.FC<NutritionCockpitProps> = ({
                             : (idx + 1) * GLASS_ML
                         )
                       }
-                      className={`h-11 rounded-xl flex items-center justify-center border transition-all active:scale-90 cursor-pointer ${
+                      className={`w-8 h-10 rounded-lg border flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer ${
                         isFilled
-                          ? 'bg-teal-500/15 border-teal-500/35 text-teal-600 shadow-2xs'
-                          : 'bg-white border-slate-200 text-slate-300 hover:border-teal-300'
+                          ? 'border-[#4edea3]/50 bg-[#10b981]/25 text-[#4edea3] shadow-[0_0_12px_rgba(16,185,129,0.2)]'
+                          : 'border-[#3c4a42]/50 bg-[#262b29]/50 text-[#86948a] hover:border-[#4edea3]/40'
                       }`}
                     >
                       <Droplet
-                        className={`w-4 h-4 ${isFilled ? 'fill-teal-500 text-teal-600' : ''}`}
+                        className={`w-4 h-4 ${isFilled ? 'fill-[#4edea3] text-[#4edea3]' : ''}`}
                       />
                     </button>
                   )
@@ -517,7 +511,7 @@ export const NutritionCockpit: React.FC<NutritionCockpitProps> = ({
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   )
 }

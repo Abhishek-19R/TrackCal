@@ -11,7 +11,6 @@ import {
   Trash2,
   X,
 } from 'lucide-react'
-import { Card, CardContent, CardHeader } from '../ui/Card.tsx'
 import { Button } from '../ui/Button.tsx'
 import type { MealLogResponse, MealType } from '../../types/meal.ts'
 import type { FoodResponse } from '../../types/food.ts'
@@ -69,7 +68,7 @@ interface PortionPreset {
 const MEAL_PRESETS: Record<MealType, PortionPreset[]> = {
   breakfast: [
     {
-      label: '+1 Boiled Egg (70 kcal)',
+      label: '+1 Boiled Egg',
       name: 'Boiled Egg',
       portion: '1 large egg (50g)',
       calories: 70,
@@ -79,7 +78,7 @@ const MEAL_PRESETS: Record<MealType, PortionPreset[]> = {
       fiber_g: 0,
     },
     {
-      label: '+ Oats Bowl (220 kcal)',
+      label: '+ Oats Bowl',
       name: 'Rolled Oats Bowl',
       portion: '1 bowl (60g dry)',
       calories: 220,
@@ -91,7 +90,7 @@ const MEAL_PRESETS: Record<MealType, PortionPreset[]> = {
   ],
   lunch: [
     {
-      label: '+1 Bowl Rice (200 kcal)',
+      label: '+1 Bowl Rice',
       name: 'Steamed Rice',
       portion: '1 medium bowl (150g)',
       calories: 200,
@@ -101,7 +100,7 @@ const MEAL_PRESETS: Record<MealType, PortionPreset[]> = {
       fiber_g: 1,
     },
     {
-      label: '+ Grilled Chicken (165 kcal)',
+      label: '+100g Chicken',
       name: 'Grilled Chicken Breast',
       portion: '100g portion',
       calories: 165,
@@ -113,7 +112,7 @@ const MEAL_PRESETS: Record<MealType, PortionPreset[]> = {
   ],
   dinner: [
     {
-      label: '+ Roasted Salmon (310 kcal)',
+      label: '+150g Salmon',
       name: 'Roasted Salmon',
       portion: '150g fillet',
       calories: 310,
@@ -123,7 +122,7 @@ const MEAL_PRESETS: Record<MealType, PortionPreset[]> = {
       fiber_g: 0,
     },
     {
-      label: '+ Steamed Veggies (65 kcal)',
+      label: '+1 Cup Greens',
       name: 'Steamed Mixed Veggies',
       portion: '150g bowl',
       calories: 65,
@@ -145,7 +144,7 @@ const MEAL_PRESETS: Record<MealType, PortionPreset[]> = {
       fiber_g: 2,
     },
     {
-      label: '+ Greek Yogurt (110 kcal)',
+      label: '+ Greek Yogurt',
       name: 'Greek Yogurt',
       portion: '1 cup (150g)',
       calories: 110,
@@ -159,27 +158,31 @@ const MEAL_PRESETS: Record<MealType, PortionPreset[]> = {
 
 const MEAL_ACCENTS: Record<
   MealType,
-  { badge: string; bar: string; iconBg: string }
+  { subtitle: string; bar: string; iconWrap: string }
 > = {
   breakfast: {
-    badge: 'bg-amber-50 text-amber-700',
-    bar: 'bg-amber-500',
-    iconBg: 'bg-amber-50',
+    subtitle: 'Morning Fuel',
+    bar: 'bg-[#ffb95f]',
+    iconWrap:
+      'bg-[#ffb95f]/10 border-[#ffb95f]/30 text-[#ffb95f] shadow-[0_0_16px_rgba(255,185,95,0.15)]',
   },
   lunch: {
-    badge: 'bg-emerald-50 text-emerald-700',
-    bar: 'bg-emerald-500',
-    iconBg: 'bg-emerald-50',
+    subtitle: 'Midday Recovery',
+    bar: 'bg-[#10b981]',
+    iconWrap:
+      'bg-[#10b981]/10 border-[#4edea3]/30 text-[#4edea3] shadow-[0_0_16px_rgba(16,185,129,0.15)]',
   },
   dinner: {
-    badge: 'bg-rose-50 text-rose-700',
-    bar: 'bg-rose-500',
-    iconBg: 'bg-rose-50',
+    subtitle: 'Evening Restore',
+    bar: 'bg-[#ff7886]',
+    iconWrap:
+      'bg-[#ffb2b7]/10 border-[#ffb2b7]/30 text-[#ffb2b7] shadow-[0_0_16px_rgba(255,178,183,0.15)]',
   },
   snack: {
-    badge: 'bg-teal-50 text-teal-700',
-    bar: 'bg-teal-500',
-    iconBg: 'bg-teal-50',
+    subtitle: 'Light Bites',
+    bar: 'bg-[#4edea3]',
+    iconWrap:
+      'bg-[#4edea3]/10 border-[#4edea3]/30 text-[#4edea3] shadow-[0_0_16px_rgba(78,222,163,0.15)]',
   },
 }
 
@@ -187,36 +190,32 @@ const MealVectorIllustration: React.FC<{ mealKey: MealType }> = ({ mealKey }) =>
   switch (mealKey) {
     case 'breakfast':
       return (
-        <svg className="w-7 h-7" fill="none" viewBox="0 0 32 32" aria-hidden="true">
-          <rect fill="#FDE68A" height="14" rx="4" stroke="#F59E0B" strokeWidth="1.75" width="16" x="4" y="10" />
-          <ellipse cx="12" cy="17" fill="#10B981" fillOpacity="0.25" rx="4.5" ry="3.5" stroke="#10B981" strokeWidth="1.5" />
-          <circle cx="12" cy="17" fill="#F59E0B" r="1.5" />
-          <path d="M23 13H27C28.1046 13 29 13.8954 29 15V17C29 18.1046 28.1046 19 27 19H23V13Z" stroke="#64748B" strokeWidth="1.5" />
-          <rect fill="#E2E8F0" height="12" rx="2" width="5" x="21" y="11" />
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3v2M5.6 5.6l1.4 1.4M18.4 5.6l-1.4 1.4M4 13h16a8 8 0 0 1-16 0Z" />
+          <circle className="fill-[#ffb95f]/40" cx="12" cy="11" r="2.5" />
         </svg>
       )
     case 'lunch':
       return (
-        <svg className="w-7 h-7" fill="none" viewBox="0 0 32 32" aria-hidden="true">
-          <path d="M5 15H27C27 21.0751 22.0751 26 16 26C9.92487 26 5 21.0751 5 15Z" fill="#D1FAE5" stroke="#10B981" strokeWidth="1.75" />
-          <circle cx="11" cy="12" fill="#10B981" fillOpacity="0.35" r="3" />
-          <circle cx="17" cy="11" fill="#F59E0B" fillOpacity="0.35" r="3.5" />
-          <circle cx="21" cy="13" fill="#F43F5E" fillOpacity="0.35" r="2.5" />
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 12h16a8 8 0 0 1-16 0Z" />
+          <path d="M8 12c0-2.5 2-4 4-4s4 1.5 4 4" />
+          <path d="M12 5v3" />
         </svg>
       )
     case 'dinner':
       return (
-        <svg className="w-7 h-7" fill="none" viewBox="0 0 32 32" aria-hidden="true">
-          <circle cx="16" cy="16" fill="#FFF1F2" r="11" stroke="#F43F5E" strokeWidth="1.5" />
-          <rect fill="#FDA4AF" height="6" rx="3" stroke="#F43F5E" strokeWidth="1.25" width="14" x="9" y="13" />
-          <path d="M12 13L14 19M17 13L19 19" stroke="#FFF1F2" strokeLinecap="round" strokeWidth="1.25" />
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="8" />
+          <circle className="fill-[#ffb2b7]/25" cx="12" cy="12" r="4" />
+          <path d="M2 12h2M20 12h2" />
         </svg>
       )
     case 'snack':
       return (
-        <svg className="w-7 h-7" fill="none" viewBox="0 0 32 32" aria-hidden="true">
-          <path d="M16 9C12.5 9 9.5 11.8 9.5 16.5C9.5 21.5 12.5 25 16 25C19.5 25 22.5 21.5 22.5 16.5C22.5 11.8 19.5 9 16 9Z" fill="#CCFBF1" stroke="#14B8A6" strokeWidth="1.75" />
-          <path d="M16 9C16 7 17.5 5.5 19.5 5.5" stroke="#14B8A6" strokeLinecap="round" strokeWidth="1.75" />
+        <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 4c-3.5 0-6 2.8-6 6.5C6 15 9.5 19.5 12 21c2.5-1.5 6-6 6-10.5C18 6.8 15.5 4 12 4Z" />
+          <path d="M12 4V2" />
         </svg>
       )
   }
@@ -426,268 +425,262 @@ export const MealTimelineCard: React.FC<MealTimelineCardProps> = ({
   const presets = MEAL_PRESETS[mealKey]
 
   return (
-    <Card className="flex flex-col justify-between rounded-2xl bento-shadow border border-slate-100/90 hover:shadow-md transition-shadow duration-200">
+    <article className="glass-card rounded-[1.5rem] border border-[#3c4a42]/40 hover:border-[#3c4a42]/75 transition-all duration-200 p-5 md:p-6 flex flex-col justify-between gap-4">
       <div>
-        <CardHeader className="flex flex-row items-center justify-between pb-3">
+        {/* Card Header */}
+        <div className="flex items-start justify-between gap-3 mb-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${accent.iconBg}`}>
+            <div className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 ${accent.iconWrap}`}>
               <MealVectorIllustration mealKey={mealKey} />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h4 className="text-base font-bold text-slate-900">{label}</h4>
-                <span className={`text-xs font-bold px-2.5 py-1 rounded-full tabular-nums ${accent.badge}`}>
-                  {mealCals.toLocaleString()} / {recommendedCalories.toLocaleString()} kcal
-                </span>
-              </div>
-              <div className="mt-2 w-36 h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                <div
-                  className={`h-full rounded-full ${accent.bar} transition-all duration-500`}
-                  style={{ width: `${budgetPct}%` }}
-                />
-              </div>
+              <h3 className="text-lg font-bold text-[#dfe4e0] leading-tight">{label}</h3>
+              <p className="text-[11px] font-medium text-[#86948a] mt-0.5">{accent.subtitle}</p>
             </div>
           </div>
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onOpenLogModal(mealKey, 'search')}
-            className="h-8 text-xs shrink-0 rounded-full"
-            leftIcon={<Plus className="w-3.5 h-3.5" />}
-          >
-            Log
-          </Button>
-        </CardHeader>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="text-right tabular-nums">
+              <span className="text-base font-bold text-[#dfe4e0]">
+                {mealCals.toLocaleString()}
+              </span>
+              <span className="text-[11px] text-[#86948a]">
+                {' '}/ {recommendedCalories.toLocaleString()} kcal
+              </span>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onOpenLogModal(mealKey, 'search')}
+              className="h-8 text-xs rounded-full"
+              leftIcon={<Plus className="w-3.5 h-3.5" />}
+            >
+              Log
+            </Button>
+          </div>
+        </div>
 
-        <CardContent className="pt-0 space-y-3">
-          {/* Inline AI Snap / Quick Type Bar */}
-          <form onSubmit={handleInlineAiAnalyze} className="flex items-center gap-1.5">
-            <div className="relative flex-1">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={quickInput}
-                onChange={(e) => setQuickInput(e.target.value)}
-                placeholder="AI quick type (e.g. 2 boiled eggs + toast)"
-                disabled={isAnalyzing || isSavingParsed}
-                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
-              />
+        {/* Budget Progress Bar */}
+        <div className="h-1.5 w-full rounded-full bg-[#313633] overflow-hidden mb-4">
+          <div
+            className={`h-full rounded-full ${accent.bar} transition-all duration-500`}
+            style={{ width: `${budgetPct}%` }}
+          />
+        </div>
+
+        {/* Quick-Add Portion Presets + Saved Foods Chips */}
+        <div className="flex flex-wrap gap-1.5 mb-4">
+          {presets.map((preset) => (
+            <button
+              key={preset.label}
+              type="button"
+              onClick={() => handlePresetChipTap(preset)}
+              className="px-2.5 py-1 rounded-full bg-[#262b29]/80 hover:bg-[#10b981]/20 border border-[#3c4a42]/40 hover:border-[#4edea3]/40 text-[11px] font-medium text-[#bbcabf] hover:text-[#4edea3] transition-colors active:scale-95 cursor-pointer"
+            >
+              {preset.label}
+            </button>
+          ))}
+          {quickFoods.slice(0, 2).map((food) => (
+            <button
+              key={food.id}
+              type="button"
+              onClick={() => handleSavedFoodChipTap(food)}
+              disabled={isLoggingQuickFoodId === food.id}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#10b981]/15 hover:bg-[#10b981]/25 text-[#4edea3] border border-[#4edea3]/30 text-[11px] font-medium transition-colors active:scale-95 cursor-pointer disabled:opacity-50"
+            >
+              {isLoggingQuickFoodId === food.id ? (
+                <Loader2 className="w-2.5 h-2.5 animate-spin" />
+              ) : (
+                <Plus className="w-2.5 h-2.5" />
+              )}
+              <span className="truncate max-w-[110px]">{food.name}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* Inline AI Error */}
+        {inlineError && (
+          <div className="mb-3 p-2.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-[11px] text-rose-200 flex items-start justify-between gap-2">
+            <div className="flex items-start gap-1.5">
+              <AlertCircle className="w-3.5 h-3.5 text-[#ffb2b7] shrink-0 mt-0.5" />
+              <span>
+                {inlineError.message}{' '}
+                {inlineError.needsKey && (
+                  <Link to="/settings" className="font-bold underline text-[#4edea3]">
+                    Open Settings
+                  </Link>
+                )}
+              </span>
             </div>
             <button
-              type="submit"
-              disabled={!quickInput.trim() || isAnalyzing}
-              title="Estimate macros with Gemini AI"
-              className="p-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
-            >
-              {isAnalyzing ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Send className="w-3.5 h-3.5" />
-              )}
-            </button>
-            <button
               type="button"
-              onClick={() => onOpenLogModal(mealKey, 'scan')}
-              title={`Snap photo for ${label}`}
-              className="p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-emerald-700 hover:border-emerald-300 transition-colors shrink-0 cursor-pointer"
+              onClick={() => setInlineError(null)}
+              className="text-rose-300 hover:text-white"
             >
-              <Camera className="w-3.5 h-3.5" />
+              <X className="w-3.5 h-3.5" />
             </button>
-          </form>
+          </div>
+        )}
 
-          {/* Inline AI Error */}
-          {inlineError && (
-            <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] text-rose-700 flex items-start justify-between gap-2">
-              <div className="flex items-start gap-1.5">
-                <AlertCircle className="w-3.5 h-3.5 text-rose-600 shrink-0 mt-0.5" />
-                <span>
-                  {inlineError.message}{' '}
-                  {inlineError.needsKey && (
-                    <Link to="/settings" className="font-bold underline text-rose-800">
-                      Open Settings
-                    </Link>
-                  )}
-                </span>
-              </div>
+        {/* Inline AI Parsed Preview Drawer */}
+        {parsedItems && parsedItems.length > 0 && (
+          <div className="mb-3 p-3 rounded-xl bg-[#181d1a] border border-[#4edea3]/40 space-y-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-bold text-[#4edea3]">
+                AI Estimate: {parsedCalories} kcal &bull; {parsedProtein}g protein
+              </span>
               <button
                 type="button"
-                onClick={() => setInlineError(null)}
-                className="text-rose-400 hover:text-rose-700"
+                onClick={() => setParsedItems(null)}
+                className="text-[#86948a] hover:text-[#dfe4e0]"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
-          )}
-
-          {/* Inline AI Parsed Preview Drawer */}
-          {parsedItems && parsedItems.length > 0 && (
-            <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2 animate-in fade-in duration-150">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-emerald-900">
-                  AI Estimate: {parsedCalories} kcal &bull; {parsedProtein}g protein
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setParsedItems(null)}
-                  className="text-slate-400 hover:text-slate-700"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-              <ul className="space-y-1 text-[11px] text-slate-700">
-                {parsedItems.map((it) => (
-                  <li key={it.id} className="flex justify-between">
-                    <span className="truncate pr-2">
-                      {it.name} ({it.estimated_portion_description})
-                    </span>
-                    <span className="font-semibold tabular-nums shrink-0">
-                      {Math.round(it.calories)} kcal
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <div className="flex items-center justify-end gap-2 pt-1">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setParsedItems(null)}
-                  className="h-7 text-[11px]"
-                >
-                  Discard
-                </Button>
-                <Button
-                  type="button"
-                  variant="primary"
-                  size="sm"
-                  isLoading={isSavingParsed}
-                  onClick={handleConfirmParsed}
-                  className="h-7 text-[11px]"
-                  leftIcon={<Check className="w-3 h-3" />}
-                >
-                  {isBackendOffline ? 'Add Locally' : 'Confirm & Log'}
-                </Button>
-              </div>
+            <ul className="space-y-1 text-[11px] text-[#bbcabf]">
+              {parsedItems.map((it) => (
+                <li key={it.id} className="flex justify-between">
+                  <span className="truncate pr-2">
+                    {it.name} ({it.estimated_portion_description})
+                  </span>
+                  <span className="font-semibold text-[#dfe4e0] tabular-nums shrink-0">
+                    {Math.round(it.calories)} kcal
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setParsedItems(null)}
+                className="h-7 text-[11px]"
+              >
+                Discard
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                isLoading={isSavingParsed}
+                onClick={handleConfirmParsed}
+                className="h-7 text-[11px]"
+                leftIcon={<Check className="w-3 h-3" />}
+              >
+                {isBackendOffline ? 'Add Locally' : 'Confirm & Log'}
+              </Button>
             </div>
-          )}
+          </div>
+        )}
 
-          {/* Quick-Add Portion Presets + Saved Foods Chips */}
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mr-0.5">
-              Quick add:
-            </span>
-            {presets.map((preset) => (
-              <button
-                key={preset.label}
-                type="button"
-                onClick={() => handlePresetChipTap(preset)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100/90 hover:bg-emerald-50 hover:text-emerald-800 border border-slate-200/80 hover:border-emerald-200 text-[11px] font-medium text-slate-700 transition-colors active:scale-95 cursor-pointer"
+        {/* Logged Food Items */}
+        {items.length === 0 && localItems.length === 0 ? (
+          <div className="py-4 text-center text-xs text-[#86948a] border border-dashed border-[#3c4a42]/50 rounded-xl bg-[#0a0f0d]/40">
+            No foods logged yet for {label.toLowerCase()}
+          </div>
+        ) : (
+          <div className="space-y-1.5">
+            {items.map((item) => (
+              <div
+                key={item.log_item_id}
+                className="flex items-center justify-between p-2 rounded-xl hover:bg-[#262b29]/40 transition-colors group"
               >
-                {preset.label}
-              </button>
+                <div className="min-w-0 pr-2">
+                  <p className="text-sm font-medium text-[#dfe4e0] truncate">{item.food_name}</p>
+                  <div className="flex items-center gap-2 mt-0.5 text-[11px] tabular-nums">
+                    <span className="text-[#4edea3]">P {item.computed_nutrients.protein_g}g</span>
+                    <span className="text-[#ffb95f]">C {item.computed_nutrients.carbs_g}g</span>
+                    <span className="text-[#ffb2b7]">F {item.computed_nutrients.fat_g}g</span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="text-sm font-semibold text-[#dfe4e0] tabular-nums">
+                    {Math.round(item.computed_nutrients.calories)} kcal
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onDeleteItem(item.log_item_id)}
+                    title="Remove item"
+                    className="opacity-0 group-hover:opacity-100 text-[#86948a] hover:text-[#ffb2b7] transition-all p-1 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
             ))}
-            {quickFoods.slice(0, 2).map((food) => (
-              <button
-                key={food.id}
-                type="button"
-                onClick={() => handleSavedFoodChipTap(food)}
-                disabled={isLoggingQuickFoodId === food.id}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50/70 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/70 text-[11px] font-medium transition-colors active:scale-95 cursor-pointer disabled:opacity-50"
+
+            {localItems.map((localItem) => (
+              <div
+                key={localItem.id}
+                className="flex items-center justify-between p-2 rounded-xl hover:bg-[#262b29]/40 transition-colors group"
               >
-                {isLoggingQuickFoodId === food.id ? (
-                  <Loader2 className="w-2.5 h-2.5 animate-spin" />
-                ) : (
-                  <Plus className="w-2.5 h-2.5 text-emerald-600" />
-                )}
-                <span className="truncate max-w-[110px]">{food.name}</span>
-              </button>
+                <div className="min-w-0 pr-2">
+                  <div className="flex items-center gap-1.5">
+                    <p className="text-sm font-medium text-[#dfe4e0] truncate">{localItem.name}</p>
+                    <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/15 text-[#4edea3] border border-[#4edea3]/30">
+                      Quick Add
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 mt-0.5 text-[11px] tabular-nums">
+                    <span className="text-[#4edea3]">P {localItem.protein_g}g</span>
+                    <span className="text-[#ffb95f]">C {localItem.carbs_g}g</span>
+                    <span className="text-[#ffb2b7]">F {localItem.fat_g}g</span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="text-sm font-semibold text-[#dfe4e0] tabular-nums">
+                    {localItem.calories} kcal
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onRemoveLocalItem(localItem.id)}
+                    title="Remove quick-add item"
+                    className="opacity-70 group-hover:opacity-100 text-[#86948a] hover:text-[#ffb2b7] transition-all p-1 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
             ))}
           </div>
-
-          {/* Logged Foods List (Backend + Local Quick Adds) */}
-          {items.length === 0 && localItems.length === 0 ? (
-            <div className="py-3.5 text-center text-xs text-slate-400 border border-dashed border-slate-200/80 rounded-xl bg-slate-50/50">
-              No foods logged yet for {label.toLowerCase()}
-            </div>
-          ) : (
-            <div className="divide-y divide-slate-100">
-              {items.map((item) => (
-                <div
-                  key={item.log_item_id}
-                  className="py-2 flex items-center justify-between text-xs group"
-                >
-                  <div className="min-w-0 pr-2">
-                    <p className="font-semibold text-slate-800 truncate">{item.food_name}</p>
-                    <p className="text-slate-400 text-[11px]">
-                      {item.number_of_servings} &times; {item.serving_selected.description} (
-                      {Math.round(item.total_weight_g)}g)
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2.5 shrink-0">
-                    <div className="text-right tabular-nums">
-                      <p className="font-bold text-slate-900">
-                        {Math.round(item.computed_nutrients.calories)} kcal
-                      </p>
-                      <p className="text-[10px] text-slate-400">
-                        P: {item.computed_nutrients.protein_g}g &bull; C:{' '}
-                        {item.computed_nutrients.carbs_g}g
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => onDeleteItem(item.log_item_id)}
-                      title="Remove item"
-                      className="opacity-0 group-hover:opacity-100 text-slate-300 hover:text-rose-600 transition-all p-1 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-
-              {localItems.map((localItem) => (
-                <div
-                  key={localItem.id}
-                  className="py-2 flex items-center justify-between text-xs group"
-                >
-                  <div className="min-w-0 pr-2">
-                    <div className="flex items-center gap-1.5">
-                      <p className="font-semibold text-slate-800 truncate">{localItem.name}</p>
-                      <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200/70">
-                        Quick Add
-                      </span>
-                    </div>
-                    <p className="text-slate-400 text-[11px]">{localItem.portion}</p>
-                  </div>
-                  <div className="flex items-center gap-2.5 shrink-0">
-                    <div className="text-right tabular-nums">
-                      <p className="font-bold text-slate-900">{localItem.calories} kcal</p>
-                      <p className="text-[10px] text-slate-400">
-                        P: {localItem.protein_g}g &bull; C: {localItem.carbs_g}g
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => onRemoveLocalItem(localItem.id)}
-                      title="Remove quick-add item"
-                      className="opacity-70 group-hover:opacity-100 text-slate-400 hover:text-rose-600 transition-all p-1 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
+        )}
       </div>
 
-      {mealData && mealData.notes && (
-        <div className="px-5 pb-3.5 text-[11px] text-slate-500 italic border-t border-slate-50 pt-2">
-          Note: {mealData.notes}
+      {/* Inline Gemini AI Quick Type Input */}
+      <form onSubmit={handleInlineAiAnalyze} className="relative flex items-center gap-1.5 pt-1">
+        <div className="relative flex-1">
+          <Sparkles className="w-3.5 h-3.5 text-[#4edea3] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="text"
+            value={quickInput}
+            onChange={(e) => setQuickInput(e.target.value)}
+            placeholder="Ask Gemini AI or type food..."
+            disabled={isAnalyzing || isSavingParsed}
+            className="w-full bg-[#0a0f0d]/80 border border-[#3c4a42]/60 focus:border-[#4edea3] focus:outline-none rounded-xl pl-8 pr-3 py-2 text-xs text-[#dfe4e0] placeholder:text-[#86948a] transition-colors"
+          />
         </div>
-      )}
-    </Card>
+        <button
+          type="submit"
+          disabled={!quickInput.trim() || isAnalyzing}
+          title="Estimate macros with Gemini AI"
+          className="p-2 rounded-xl bg-[#10b981] text-[#003824] hover:bg-[#4edea3] disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
+        >
+          {isAnalyzing ? (
+            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+          ) : (
+            <Send className="w-3.5 h-3.5" />
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={() => onOpenLogModal(mealKey, 'scan')}
+          title={`AI Camera Snap for ${label}`}
+          className="p-2 rounded-xl bg-[#262b29]/70 border border-[#3c4a42]/60 text-[#4edea3] hover:bg-[#262b29] transition-colors shrink-0 cursor-pointer"
+        >
+          <Camera className="w-3.5 h-3.5" />
+        </button>
+      </form>
+    </article>
   )
 }

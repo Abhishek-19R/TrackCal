@@ -6,12 +6,12 @@ import { Button } from '../components/ui/Button.tsx'
 export const NotFoundPage: React.FC = () => {
   return (
     <div className="min-h-[70vh] flex flex-col items-center justify-center text-center p-6">
-      <div className="w-16 h-16 rounded-3xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 mb-6 shadow-sm">
+      <div className="w-16 h-16 rounded-3xl bg-emerald-500/15 border border-[#4edea3]/30 flex items-center justify-center text-[#4edea3] mb-6 shadow-[0_0_24px_rgba(16,185,129,0.2)]">
         <Flame className="w-8 h-8" />
       </div>
-      <h1 className="text-4xl font-extrabold text-slate-900 tracking-tight">404</h1>
-      <h2 className="text-lg font-bold text-slate-700 mt-2">Page Not Found</h2>
-      <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-sm">
+      <h1 className="text-4xl font-extrabold text-[#dfe4e0] tracking-tight">404</h1>
+      <h2 className="text-lg font-bold text-[#bbcabf] mt-2">Page Not Found</h2>
+      <p className="text-xs sm:text-sm text-[#86948a] mt-1 max-w-sm">
         The page you are looking for does not exist in the NutriTrack application.
       </p>
       <div className="mt-6">

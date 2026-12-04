@@ -31,7 +31,7 @@ import { useApp } from '../context/AppContext.tsx'
 import type { DailyMealsSummaryResponse } from '../types/meal.ts'
 import type { WeightLogResponse } from '../types/weight.ts'
 import type { FoodResponse } from '../types/food.ts'
-import { type MealType, getDefaultMealType } from '../types/meal.ts'
+import type { MealType } from '../types/meal.ts'
 import { useCountUp } from '../utils/useCountUp.ts'
 
 export const DashboardPage: React.FC = () => {
@@ -210,19 +210,19 @@ export const DashboardPage: React.FC = () => {
   }).length
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Backend Offline / Degraded Banner */}
       {(isBackendOffline || healthStatus === 'degraded') && (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50/90 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bento-shadow">
+        <div className="rounded-2xl border border-rose-500/40 bg-rose-950/50 backdrop-blur-md px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
-            <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-            <div className="text-xs text-rose-900 leading-relaxed">
-              <span className="font-bold">
+            <AlertTriangle className="w-4 h-4 text-[#ffb2b7] shrink-0 mt-0.5" />
+            <div className="text-xs text-rose-100 leading-relaxed">
+              <span className="font-bold text-[#ffb2b7]">
                 {healthStatus === 'degraded' ? 'Database Degraded:' : 'Backend Offline:'}
               </span>{' '}
               FastAPI/MongoDB is unreachable. <strong>Log Weight</strong> and{' '}
               <strong>Start Setup</strong> require the backend.{' '}
-              <span className="text-rose-700">
+              <span className="text-rose-200/80">
                 Quick-add preset chips and AI Photo/Quick Type estimation still work locally in your
                 browser.
               </span>
@@ -237,7 +237,7 @@ export const DashboardPage: React.FC = () => {
               await checkHealth()
               setIsCheckingHealth(false)
             }}
-            className="shrink-0 bg-white border-rose-200 text-rose-700 hover:bg-rose-100/60"
+            className="shrink-0 rounded-full border-rose-500/40 text-[#ffb2b7] hover:bg-rose-500/20"
             leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
           >
             Retry Connection
@@ -252,26 +252,23 @@ export const DashboardPage: React.FC = () => {
         userSettings={userSettings}
         devUserId={devUserId}
         dateStr={todayStr}
-        onOpenAiScan={() =>
-          setLogFoodModal({ open: true, mealType: getDefaultMealType(), mode: 'scan' })
-        }
       />
 
       {/* Onboarding Notice Banner (reads unified targets.calories) */}
       {!isOnboardingCompleted && (
-        <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/90 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bento-shadow">
+        <div className="glass-card rounded-2xl border border-[#ffb95f]/35 bg-[#181d1a]/90 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="p-2 bg-amber-100/80 rounded-xl text-amber-800 shrink-0 mt-0.5">
-              <Sparkles className="w-4 h-4 text-amber-700" />
+            <div className="p-2 bg-[#ffb95f]/15 border border-[#ffb95f]/30 rounded-xl text-[#ffb95f] shrink-0 mt-0.5">
+              <Sparkles className="w-4 h-4" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-bold text-slate-900 text-sm">
+                <h3 className="font-bold text-[#dfe4e0] text-sm">
                   Personalize Your Nutrition Plan
                 </h3>
-                <Badge variant="amber">Initial Setup</Badge>
+                <Badge variant="amber" size="sm">Initial Setup</Badge>
               </div>
-              <p className="text-xs text-slate-600 mt-1 max-w-xl leading-relaxed">
+              <p className="text-xs text-[#bbcabf] mt-1 max-w-xl leading-relaxed">
                 You&apos;re currently tracking with baseline defaults (
                 {targets.calories.toLocaleString()} kcal, {targets.protein_g}g protein). Complete the
                 scientific Mifflin–St Jeor onboarding to tailor your daily targets.
@@ -283,7 +280,7 @@ export const DashboardPage: React.FC = () => {
             size="sm"
             disabled={isBackendOffline}
             title={isBackendOffline ? 'Requires FastAPI backend to save plan' : undefined}
-            className="shrink-0 self-start sm:self-center bg-amber-600 hover:bg-amber-700 text-white rounded-full"
+            className="shrink-0 self-start sm:self-center rounded-full"
             onClick={() => setOnboardingModalOpen(true)}
             leftIcon={<Sparkles className="w-4 h-4" />}
           >
@@ -300,9 +297,9 @@ export const DashboardPage: React.FC = () => {
           <section aria-label="Today's Meals" className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-xl font-bold text-slate-900">Today&apos;s Meals</h2>
-                <p className="text-xs text-slate-500">
-                  Calorie budgets, quick-add presets, and inline Gemini AI Quick Type
+                <h2 className="text-xl font-bold text-[#dfe4e0]">Today&apos;s Meals</h2>
+                <p className="text-xs text-[#86948a]">
+                  4 meal windows &bull; quick-add presets &amp; inline Gemini AI Quick Type
                 </p>
               </div>
               <Link to="/log">
@@ -317,7 +314,7 @@ export const DashboardPage: React.FC = () => {
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {mealCategories.map((cat) => {
                 const mealData = dailyData?.meals.find((m) => m.meal_type === cat.key)
                 const recommendedCalories = Math.round(targets.calories * cat.splitRatio)
@@ -348,10 +345,10 @@ export const DashboardPage: React.FC = () => {
             </div>
           </section>
 
-          {/* 3. BOTTOM: Restored 4 Summary KPI Cards */}
+          {/* 3. BOTTOM: 4 Summary KPI Cards */}
           <section
             aria-label="Daily Summary Metrics"
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pb-6"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pb-6"
           >
             <StatCard
               label="Calories Consumed"
@@ -362,13 +359,13 @@ export const DashboardPage: React.FC = () => {
               icon={<Flame className="w-5 h-5" />}
               visual={
                 <div className="space-y-1">
-                  <div className="w-full h-1.5 rounded-full bg-emerald-100 overflow-hidden">
+                  <div className="w-full h-1.5 rounded-full bg-[#313633] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+                      className="h-full rounded-full bg-[#10b981] transition-all duration-500"
                       style={{ width: `${caloriePct}%` }}
                     />
                   </div>
-                  <div className="flex justify-between text-[10px] text-slate-400 tabular-nums">
+                  <div className="flex justify-between text-[10px] text-[#86948a] tabular-nums">
                     <span>{caloriePct}% of daily goal</span>
                     <span>{Math.round(totals.calories)} kcal</span>
                   </div>
@@ -385,13 +382,13 @@ export const DashboardPage: React.FC = () => {
               icon={<Activity className="w-5 h-5" />}
               visual={
                 <div className="space-y-1">
-                  <div className="w-full h-1.5 rounded-full bg-sky-100 overflow-hidden">
+                  <div className="w-full h-1.5 rounded-full bg-[#313633] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-sky-500 transition-all duration-500"
+                      className="h-full rounded-full bg-[#4edea3] transition-all duration-500"
                       style={{ width: `${proteinPct}%` }}
                     />
                   </div>
-                  <div className="flex justify-between text-[10px] text-slate-400 tabular-nums">
+                  <div className="flex justify-between text-[10px] text-[#86948a] tabular-nums">
                     <span>{proteinPct}% of protein goal</span>
                     <span>{Math.round(totals.protein_g)}g</span>
                   </div>
@@ -430,14 +427,14 @@ export const DashboardPage: React.FC = () => {
                         key={cat.key}
                         className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold ${
                           isLogged
-                            ? 'bg-emerald-50 text-emerald-700'
-                            : 'bg-slate-100 text-slate-500'
+                            ? 'bg-emerald-500/15 text-[#4edea3]'
+                            : 'bg-[#262b29]/80 text-[#86948a]'
                         }`}
                       >
                         {isLogged ? (
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#4edea3] shrink-0" />
                         ) : (
-                          <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <Clock className="w-3.5 h-3.5 text-[#86948a] shrink-0" />
                         )}
                         <span>{cat.label}</span>
                       </div>

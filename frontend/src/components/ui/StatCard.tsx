@@ -21,29 +21,29 @@ export const StatCard: React.FC<StatCardProps> = ({
   color = 'emerald',
 }) => {
   const iconBgClasses = {
-    emerald: 'bg-emerald-50 text-emerald-600 border-emerald-100',
-    blue: 'bg-sky-50 text-sky-600 border-sky-100',
-    amber: 'bg-amber-50 text-amber-600 border-amber-100',
-    rose: 'bg-rose-50 text-rose-600 border-rose-100',
-    slate: 'bg-slate-100 text-slate-600 border-slate-200',
+    emerald: 'bg-emerald-500/15 text-[#4edea3] border-emerald-500/30',
+    blue: 'bg-sky-500/15 text-sky-400 border-sky-500/30',
+    amber: 'bg-amber-500/15 text-[#ffb95f] border-amber-500/30',
+    rose: 'bg-rose-500/15 text-[#ff7886] border-rose-500/30',
+    slate: 'bg-[#262b29] text-[#bbcabf] border-[#3c4a42]',
   }[color]
 
   return (
-    <Card className="p-5 flex flex-col justify-between gap-3 rounded-2xl shadow-xs hover:shadow-md transition-shadow duration-200">
+    <Card className="p-5 flex flex-col justify-between gap-3 rounded-2xl hover:border-[#3c4a42]/80">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{label}</p>
+          <p className="text-[11px] font-semibold text-[#bbcabf] uppercase tracking-wider">{label}</p>
           <div className="flex items-baseline gap-1 mt-1 tabular-nums">
-            <span className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+            <span className="text-2xl sm:text-3xl font-bold tracking-tight text-[#dfe4e0]">
               {value}
             </span>
-            {unit && <span className="text-xs sm:text-sm font-medium text-slate-500">{unit}</span>}
+            {unit && <span className="text-xs sm:text-sm font-medium text-[#86948a]">{unit}</span>}
           </div>
-          {subtitle && <p className="text-xs text-slate-400 mt-1">{subtitle}</p>}
+          {subtitle && <p className="text-xs text-[#86948a] mt-1">{subtitle}</p>}
         </div>
         {icon && (
           <div
-            className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 ${iconBgClasses}`}
+            className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${iconBgClasses}`}
           >
             {icon}
           </div>

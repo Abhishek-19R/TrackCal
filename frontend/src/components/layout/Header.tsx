@@ -1,7 +1,8 @@
 import React from 'react'
-import { useLocation } from 'react-router-dom'
-import { Calendar, Menu, PlusCircle, Scale, Utensils } from 'lucide-react'
-import { Button } from '../ui/Button.tsx'
+import { NavLink } from 'react-router-dom'
+import { Camera, Menu, Scale, Wifi, WifiOff } from 'lucide-react'
+import { navItems } from './Sidebar.tsx'
+import { useApp } from '../../context/AppContext.tsx'
 
 export interface HeaderProps {
   onOpenMobileMenu: () => void
@@ -9,84 +10,148 @@ export interface HeaderProps {
   onQuickLogWeight?: () => void
 }
 
-const ROUTE_TITLES: Record<string, { title: string; subtitle: string }> = {
-  '/': { title: 'Dashboard', subtitle: "Daily overview and nutrition progress" },
-  '/log': { title: 'Meal Log', subtitle: "Record foods and inspect daily meals" },
-  '/foods': { title: 'Food Database', subtitle: "Catalog of system staples and custom foods" },
-  '/weight': { title: 'Weight Tracker', subtitle: "Body weight history and trends" },
-  '/analytics': { title: 'Analytics', subtitle: "Trends, macro compliance, and data portability" },
-  '/settings': { title: 'Settings', subtitle: "Preferences, daily targets, and developer tools" },
-}
-
 export const Header: React.FC<HeaderProps> = ({
   onOpenMobileMenu,
   onQuickLogFood,
   onQuickLogWeight,
 }) => {
-  const location = useLocation()
-  const routeInfo = ROUTE_TITLES[location.pathname] || {
-    title: 'NutriTrack',
-    subtitle: 'Nutrition and weight management',
-  }
+  const { healthStatus } = useApp()
 
-  const todayFormatted = new Date().toLocaleDateString('en-US', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-  })
+  const statusPill = {
+    healthy: {
+      label: 'Online',
+      dot: 'bg-[#4edea3]',
+      ping: true,
+      icon: <Wifi className="w-3.5 h-3.5 text-[#4edea3]" />,
+      text: 'text-[#bbcabf]',
+    },
+    degraded: {
+      label: 'Degraded',
+      dot: 'bg-[#ffb95f]',
+      ping: false,
+      icon: <Wifi className="w-3.5 h-3.5 text-[#ffb95f]" />,
+      text: 'text-[#ffb95f]',
+    },
+    disconnected: {
+      label: 'Offline',
+      dot: 'bg-[#ff7886]',
+      ping: false,
+      icon: <WifiOff className="w-3.5 h-3.5 text-[#ff7886]" />,
+      text: 'text-[#ff7886]',
+    },
+    unhealthy: {
+      label: 'Offline',
+      dot: 'bg-[#ff7886]',
+      ping: false,
+      icon: <WifiOff className="w-3.5 h-3.5 text-[#ff7886]" />,
+      text: 'text-[#ff7886]',
+    },
+    checking: {
+      label: 'Connecting',
+      dot: 'bg-slate-400',
+      ping: true,
+      icon: <Wifi className="w-3.5 h-3.5 text-slate-400" />,
+      text: 'text-slate-400',
+    },
+  }[healthStatus]
 
   return (
-    <header className="h-16 px-4 sm:px-8 bg-white border-b border-slate-200/80 flex items-center justify-between sticky top-0 z-30">
-      <div className="flex items-center gap-3">
-        <button
-          onClick={onOpenMobileMenu}
-          className="lg:hidden p-2 text-slate-500 hover:text-slate-800 rounded-xl hover:bg-slate-100 transition-colors"
-          aria-label="Open navigation menu"
+    <header className="sticky top-0 z-40 w-full bg-[#111A17]/90 backdrop-blur-xl border-b border-[#3c4a42]/40">
+      <div className="max-w-[1360px] mx-auto px-4 md:px-6 flex items-center justify-between h-16 gap-3">
+        {/* Left: Mobile Menu Trigger + Brand Logo */}
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={onOpenMobileMenu}
+            className="lg:hidden p-2 text-[#bbcabf] hover:text-[#dfe4e0] rounded-xl hover:bg-[#262b29]/70 transition-colors cursor-pointer"
+            aria-label="Open navigation menu"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+
+          <NavLink to="/" className="flex items-center gap-2.5 group">
+            <div className="w-9 h-9 rounded-full bg-emerald-500/15 border border-[#4edea3]/30 flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.2)]">
+              <svg
+                className="w-5 h-5 text-[#4edea3]"
+                fill="none"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2.2"
+                viewBox="0 0 24 24"
+              >
+                <path d="M12 2a10 10 0 1 0 10 10" />
+                <path d="M12 6v6l4 2" />
+                <circle className="fill-[#4edea3] stroke-none" cx="18" cy="6" r="2.5" />
+              </svg>
+            </div>
+            <span className="text-lg font-bold text-[#4edea3] tracking-tight">NutriTrack</span>
+          </NavLink>
+        </div>
+
+        {/* Center: Sleek Pill Navigation (Desktop) */}
+        <nav
+          aria-label="Primary Navigation"
+          className="hidden lg:flex items-center gap-1 bg-[#181d1a]/90 border border-[#3c4a42]/40 rounded-full p-1 backdrop-blur-md"
         >
-          <Menu className="w-5 h-5" />
-        </button>
+          {navItems.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === '/'}
+              className={({ isActive }) =>
+                `px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors duration-200 ${
+                  isActive
+                    ? 'bg-emerald-500/15 text-[#4edea3]'
+                    : 'text-[#bbcabf] hover:text-[#dfe4e0] hover:bg-[#262b29]/50'
+                }`
+              }
+            >
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
 
-        <div>
-          <h2 className="text-base sm:text-lg font-bold text-slate-900 leading-tight">
-            {routeInfo.title}
-          </h2>
-          <p className="text-xs text-slate-500 hidden sm:block leading-none mt-0.5">
-            {routeInfo.subtitle}
-          </p>
-        </div>
-      </div>
-
-      <div className="flex items-center gap-2 sm:gap-3">
-        <div className="hidden md:flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200/80 px-3 py-1.5 rounded-xl">
-          <Calendar className="w-3.5 h-3.5 text-emerald-600" />
-          <span>{todayFormatted}</span>
-        </div>
-
-        {onQuickLogWeight && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onQuickLogWeight}
-            className="hidden sm:inline-flex"
-            leftIcon={<Scale className="w-3.5 h-3.5" />}
+        {/* Trailing Actions */}
+        <div className="flex items-center gap-2.5">
+          {/* Live Connection Pill */}
+          <div
+            className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#181d1a] border border-[#3c4a42]/40 text-[11px] font-medium ${statusPill.text}`}
           >
-            Log Weight
-          </Button>
-        )}
-
-        {onQuickLogFood && (
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={onQuickLogFood}
-            leftIcon={<PlusCircle className="w-3.5 h-3.5" />}
-          >
-            <span className="hidden sm:inline">Log Meal</span>
-            <span className="sm:hidden">
-              <Utensils className="w-3.5 h-3.5" />
+            <span className="relative flex h-2 w-2">
+              {statusPill.ping && (
+                <span
+                  className={`animate-ping absolute inline-flex h-full w-full rounded-full ${statusPill.dot} opacity-75`}
+                />
+              )}
+              <span className={`relative inline-flex rounded-full h-2 w-2 ${statusPill.dot}`} />
             </span>
-          </Button>
-        )}
+            <span>{statusPill.label}</span>
+            {statusPill.icon}
+          </div>
+
+          {onQuickLogWeight && (
+            <button
+              type="button"
+              onClick={onQuickLogWeight}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#262b29]/70 hover:bg-[#262b29] border border-[#3c4a42]/60 text-[#dfe4e0] text-xs font-semibold active:scale-95 transition-all duration-200 cursor-pointer"
+            >
+              <Scale className="w-3.5 h-3.5 text-[#bbcabf]" />
+              <span>Log Weight</span>
+            </button>
+          )}
+
+          {onQuickLogFood && (
+            <button
+              type="button"
+              onClick={onQuickLogFood}
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#10b981] hover:bg-[#4edea3] text-[#003824] font-semibold text-xs shadow-[0_0_20px_rgba(16,185,129,0.28)] active:scale-95 transition-all duration-200 cursor-pointer"
+            >
+              <Camera className="w-3.5 h-3.5" />
+              <span>AI Snap</span>
+            </button>
+          )}
+        </div>
       </div>
     </header>
   )

@@ -21,19 +21,19 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   const baseClasses =
-    'inline-flex items-center justify-center font-medium transition-all duration-150 rounded-xl focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer'
+    'inline-flex items-center justify-center font-semibold transition-all duration-150 rounded-xl focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#0a0f0d] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer'
 
   const variantClasses = {
     primary:
-      'bg-emerald-600 text-white hover:bg-emerald-700 active:bg-emerald-800 focus:ring-emerald-500 shadow-sm shadow-emerald-600/20',
+      'bg-[#10b981] text-[#003824] hover:bg-[#4edea3] focus:ring-[#10b981] shadow-[0_0_20px_rgba(16,185,129,0.2)]',
     secondary:
-      'bg-slate-100 text-slate-800 hover:bg-slate-200 active:bg-slate-300 focus:ring-slate-400',
+      'bg-[#262b29] text-[#dfe4e0] hover:bg-[#313633] focus:ring-[#3c4a42]',
     outline:
-      'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 active:bg-slate-100 focus:ring-emerald-500 shadow-xs',
+      'border border-[#3c4a42]/70 bg-[#181d1a]/80 text-[#dfe4e0] hover:bg-[#262b29] focus:ring-[#10b981]',
     ghost:
-      'text-slate-600 hover:bg-slate-100 hover:text-slate-900 active:bg-slate-200 focus:ring-slate-400',
+      'text-[#bbcabf] hover:bg-[#262b29]/70 hover:text-[#dfe4e0] focus:ring-[#3c4a42]',
     danger:
-      'bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 focus:ring-rose-500 shadow-sm shadow-rose-600/20',
+      'bg-rose-500/20 text-[#ffb4ab] border border-rose-500/40 hover:bg-rose-500/30 focus:ring-rose-500',
   }[variant]
 
   const sizeClasses = {
