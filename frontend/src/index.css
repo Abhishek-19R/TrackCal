@@ -16,7 +16,7 @@
 body {
   margin: 0;
   padding: 0;
-  background-color: #f8fafc;
+  background-color: #f8faf9;
   color: #0f172a;
   min-height: 100vh;
   font-family: var(--font-sans);
@@ -24,6 +24,31 @@ body {
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);
+}
+
+.bento-shadow {
+  box-shadow: 0 4px 24px -4px rgba(15, 23, 42, 0.04), 0 1px 4px -1px rgba(15, 23, 42, 0.02);
+}
+
+.ring-transition {
+  transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1), stroke-width 0.2s ease, opacity 0.2s ease;
+}
+
+@keyframes wave-slide {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.bottle-wave {
+  animation: wave-slide 3.2s linear infinite;
+}
+
+.bottle-fill-group {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Custom scrollbar for data tables and logs */

@@ -25,7 +25,7 @@ import { Input } from '../components/ui/Input.tsx'
 import { Select } from '../components/ui/Select.tsx'
 import { Badge } from '../components/ui/Badge.tsx'
 import { LoadingSpinner } from '../components/ui/LoadingSpinner.tsx'
-import { useApp } from '../context/AppContext.tsx'
+import { DEFAULT_TARGETS, useApp } from '../context/AppContext.tsx'
 import { DEFAULT_DEV_USER_ID, getApiBaseUrl } from '../api/client.ts'
 import type { ActivityLevel, GoalType, SexType, UnitSystem } from '../types/user.ts'
 import {
@@ -76,6 +76,7 @@ export const SettingsPage: FC = () => {
   // Dev User Form State
   const [inputUserId, setInputUserId] = useState(devUserId)
   const [isRefreshingHealth, setIsRefreshingHealth] = useState(false)
+  const [isDevDrawerOpen, setIsDevDrawerOpen] = useState(false)
 
   // Client AI Key State (Persistent IndexedDB + Web Crypto)
   const [keyStatus, setKeyStatus] = useState<KeyStorageStatus>({
@@ -132,11 +133,11 @@ export const SettingsPage: FC = () => {
     setIsSavingTargets(true)
     try {
       await updateCustomTargets({
-        calorie_target: parseInt(calories, 10) || 2000,
-        protein_target_g: parseFloat(protein) || 150,
-        carb_target_g: parseFloat(carbs) || 200,
-        fat_target_g: parseFloat(fat) || 65,
-        water_target_ml: parseInt(water, 10) || 2500,
+        calorie_target: parseInt(calories, 10) || DEFAULT_TARGETS.calories,
+        protein_target_g: parseFloat(protein) || DEFAULT_TARGETS.protein_g,
+        carb_target_g: parseFloat(carbs) || DEFAULT_TARGETS.carbs_g,
+        fat_target_g: parseFloat(fat) || DEFAULT_TARGETS.fat_g,
+        water_target_ml: parseInt(water, 10) || DEFAULT_TARGETS.water_ml,
         unit_system: unitSystemState,
       })
       addToast('Daily nutritional targets saved (Manual Override active)', 'success')
@@ -532,90 +533,104 @@ export const SettingsPage: FC = () => {
           </CardContent>
         </Card>
 
-        {/* Developer Context & Identity */}
+        {/* Collapsible Developer Diagnostics & Identity */}
         <Card>
           <CardHeader>
-            <CardTitle>
-              <div className="flex items-center gap-2">
-                <UserCheck className="w-5 h-5 text-sky-600" />
-                <span>Developer Mode Identity</span>
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <CardTitle>
+                  <div className="flex items-center gap-2">
+                    <UserCheck className="w-5 h-5 text-sky-600" />
+                    <span>Developer Diagnostics &amp; Identity</span>
+                  </div>
+                  <Badge variant="blue">DEV MODE &bull; v0.3.0</Badge>
+                </CardTitle>
+                <CardDescription>
+                  Phase 3 Foundation diagnostics, X-User-ID scoping, and backend health checks.
+                </CardDescription>
               </div>
-              <Badge variant="blue">Dev Header</Badge>
-            </CardTitle>
-            <CardDescription>
-              NutriTrack uses strict user-scoping with an X-User-ID request header.
-            </CardDescription>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setIsDevDrawerOpen((prev) => !prev)}
+              >
+                {isDevDrawerOpen ? 'Hide' : 'Expand'}
+              </Button>
+            </div>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <form onSubmit={handleSaveDevUser} className="space-y-3">
-              <Input
-                label="Active Dev User ID (24 Hex ObjectId)"
-                value={inputUserId}
-                onChange={(e) => setInputUserId(e.target.value)}
-                placeholder="65f000000000000000000001"
-                required
-              />
+          {isDevDrawerOpen && (
+            <CardContent className="space-y-4">
+              <form onSubmit={handleSaveDevUser} className="space-y-3">
+                <Input
+                  label="Active Dev User ID (24 Hex ObjectId)"
+                  value={inputUserId}
+                  onChange={(e) => setInputUserId(e.target.value)}
+                  placeholder="65f000000000000000000001"
+                  required
+                />
 
-              <div className="flex items-center justify-between pt-1">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={handleResetDevUser}
-                >
-                  Reset Default
-                </Button>
-                <Button type="submit" variant="primary" size="sm">
-                  Apply User
-                </Button>
-              </div>
-            </form>
+                <div className="flex items-center justify-between pt-1">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleResetDevUser}
+                  >
+                    Reset Default
+                  </Button>
+                  <Button type="submit" variant="primary" size="sm">
+                    Apply User
+                  </Button>
+                </div>
+              </form>
 
-            <div className="p-3.5 bg-slate-50 border border-slate-200/80 rounded-xl space-y-2 text-xs">
-              <div className="flex items-center justify-between text-slate-700">
-                <span className="font-semibold">Backend API URL:</span>
-                <span className="font-mono text-slate-900 bg-white px-2 py-0.5 rounded border border-slate-200">
-                  {getApiBaseUrl()}
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-slate-700">
-                <span className="font-semibold">Health Status:</span>
-                <div className="flex items-center gap-1.5 font-bold">
-                  <span
-                    className={`w-2 h-2 rounded-full ${
-                      healthStatus === 'healthy'
-                        ? 'bg-emerald-500'
-                        : healthStatus === 'degraded'
-                        ? 'bg-amber-500'
-                        : 'bg-rose-500'
-                    }`}
-                  />
-                  <span className="capitalize">{healthStatus}</span>
-                  {health?.database.latency_ms && (
-                    <span className="text-slate-400 font-normal">
-                      ({health.database.latency_ms.toFixed(1)}ms ping)
-                    </span>
-                  )}
+              <div className="p-3.5 bg-slate-50 border border-slate-200/80 rounded-xl space-y-2 text-xs">
+                <div className="flex items-center justify-between text-slate-700">
+                  <span className="font-semibold">Backend API URL:</span>
+                  <span className="font-mono text-slate-900 bg-white px-2 py-0.5 rounded border border-slate-200">
+                    {getApiBaseUrl()}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-slate-700">
+                  <span className="font-semibold">Health Status:</span>
+                  <div className="flex items-center gap-1.5 font-bold">
+                    <span
+                      className={`w-2 h-2 rounded-full ${
+                        healthStatus === 'healthy'
+                          ? 'bg-emerald-500'
+                          : healthStatus === 'degraded'
+                          ? 'bg-amber-500'
+                          : 'bg-rose-500'
+                      }`}
+                    />
+                    <span className="capitalize">{healthStatus}</span>
+                    {health?.database.latency_ms && (
+                      <span className="text-slate-400 font-normal">
+                        ({health.database.latency_ms.toFixed(1)}ms ping)
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div className="pt-1 flex justify-end">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={async () => {
+                      setIsRefreshingHealth(true)
+                      await checkHealth()
+                      setIsRefreshingHealth(false)
+                      addToast('Backend health verified', 'info')
+                    }}
+                    isLoading={isRefreshingHealth}
+                    leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
+                  >
+                    Check Connectivity
+                  </Button>
                 </div>
               </div>
-              <div className="pt-1 flex justify-end">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={async () => {
-                    setIsRefreshingHealth(true)
-                    await checkHealth()
-                    setIsRefreshingHealth(false)
-                    addToast('Backend health verified', 'info')
-                  }}
-                  isLoading={isRefreshingHealth}
-                  leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
-                >
-                  Check Connectivity
-                </Button>
-              </div>
-            </div>
-          </CardContent>
+            </CardContent>
+          )}
         </Card>
 
         {/* Rich Client-Side Gemini API Key Management Card */}

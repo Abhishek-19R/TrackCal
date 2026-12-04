@@ -7,6 +7,7 @@ export interface StatCardProps {
   unit?: string
   subtitle?: React.ReactNode
   icon?: React.ReactNode
+  visual?: React.ReactNode
   color?: 'emerald' | 'blue' | 'amber' | 'rose' | 'slate'
 }
 
@@ -16,6 +17,7 @@ export const StatCard: React.FC<StatCardProps> = ({
   unit,
   subtitle,
   icon,
+  visual,
   color = 'emerald',
 }) => {
   const iconBgClasses = {
@@ -27,24 +29,27 @@ export const StatCard: React.FC<StatCardProps> = ({
   }[color]
 
   return (
-    <Card className="p-5 flex items-center justify-between">
-      <div>
-        <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{label}</p>
-        <div className="flex items-baseline gap-1 mt-1">
-          <span className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-            {value}
-          </span>
-          {unit && <span className="text-xs sm:text-sm font-medium text-slate-500">{unit}</span>}
+    <Card className="p-5 flex flex-col justify-between gap-3 rounded-2xl shadow-xs hover:shadow-md transition-shadow duration-200">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{label}</p>
+          <div className="flex items-baseline gap-1 mt-1 tabular-nums">
+            <span className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+              {value}
+            </span>
+            {unit && <span className="text-xs sm:text-sm font-medium text-slate-500">{unit}</span>}
+          </div>
+          {subtitle && <p className="text-xs text-slate-400 mt-1">{subtitle}</p>}
         </div>
-        {subtitle && <p className="text-xs text-slate-400 mt-1">{subtitle}</p>}
+        {icon && (
+          <div
+            className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 ${iconBgClasses}`}
+          >
+            {icon}
+          </div>
+        )}
       </div>
-      {icon && (
-        <div
-          className={`w-12 h-12 rounded-xl border flex items-center justify-center shrink-0 ${iconBgClasses}`}
-        >
-          {icon}
-        </div>
-      )}
+      {visual && <div className="pt-1">{visual}</div>}
     </Card>
   )
 }

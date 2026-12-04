@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react'
-import { DevUserBanner } from './DevUserBanner.tsx'
 import { Sidebar } from './Sidebar.tsx'
 import { Header } from './Header.tsx'
 import { MobileNav } from './MobileNav.tsx'
@@ -19,10 +18,7 @@ export const AppLayout: React.FC = () => {
   const [quickWeightModalOpen, setQuickWeightModalOpen] = useState(false)
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col text-slate-900">
-      {/* Developer Context & Health Header */}
-      <DevUserBanner />
-
+    <div className="min-h-screen bg-[#F8FAF9] flex flex-col text-slate-900">
       <div className="flex-1 flex w-full">
         {/* Desktop Sidebar */}
         <div className="hidden lg:block shrink-0">

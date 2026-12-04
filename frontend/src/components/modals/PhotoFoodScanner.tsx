@@ -30,6 +30,7 @@ import {
   getStoredAiKey,
   recalculateItemNutrients,
   setStoredAiKey,
+  VisionApiError,
   type DetectedFoodItem,
   type KeyStorageStatus,
   type VisionAnalysisResult,
@@ -173,6 +174,11 @@ export const PhotoFoodScanner: React.FC<PhotoFoodScannerProps> = ({
       } else if (err instanceof VisionKeyMissingError) {
         setShowKeyPrompt(true)
         setErrorMessage(err.message)
+      } else if (err instanceof VisionApiError && (err.status === 400 || err.status === 403)) {
+        setShowKeyPrompt(true)
+        setErrorMessage(
+          'Your Gemini API key was rejected (400/403). Please enter a valid key below or check Settings.'
+        )
       } else {
         const msg = err instanceof Error ? err.message : 'Failed to analyze meal.'
         setErrorMessage(msg)

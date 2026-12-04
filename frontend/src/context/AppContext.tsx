@@ -19,7 +19,7 @@ export interface DailyTargets {
   water_ml: number
 }
 
-const DEFAULT_TARGETS: DailyTargets = {
+export const DEFAULT_TARGETS: DailyTargets = {
   calories: 2000,
   protein_g: 150,
   carbs_g: 200,
@@ -27,7 +27,7 @@ const DEFAULT_TARGETS: DailyTargets = {
   water_ml: 2500,
 }
 
-const STORAGE_KEY_TARGETS = 'nutritrack_daily_targets'
+const getTargetsStorageKey = (userId: string) => `nutritrack_daily_targets_${userId}`
 
 export interface ToastMessage {
   id: string
@@ -72,16 +72,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isLoadingSettings, setIsLoadingSettings] = useState<boolean>(true)
   const [onboardingModalOpen, setOnboardingModalOpen] = useState<boolean>(false)
 
-  const [targets, setTargets] = useState<DailyTargets>(() => {
+  const readCachedTargets = useCallback((userId: string): DailyTargets => {
     if (typeof window === 'undefined') return DEFAULT_TARGETS
     try {
-      const saved = localStorage.getItem(STORAGE_KEY_TARGETS)
+      const saved = localStorage.getItem(getTargetsStorageKey(userId))
       if (saved) return { ...DEFAULT_TARGETS, ...JSON.parse(saved) }
     } catch {
-      // Fallback
+      // Fallback to baseline defaults
     }
     return DEFAULT_TARGETS
-  })
+  }, [])
+
+  const [targets, setTargets] = useState<DailyTargets>(() => readCachedTargets(getActiveDevUserId()))
 
   const checkHealth = useCallback(async () => {
     try {
@@ -104,9 +106,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     setTargets(newTargets)
     if (typeof window !== 'undefined') {
-      localStorage.setItem(STORAGE_KEY_TARGETS, JSON.stringify(newTargets))
+      localStorage.setItem(getTargetsStorageKey(settings.user_id || devUserId), JSON.stringify(newTargets))
     }
-  }, [])
+  }, [devUserId])
 
   const refreshSettings = useCallback(async (): Promise<UserSettingsResponse | null> => {
     setIsLoadingSettings(true)
@@ -132,11 +134,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return () => clearInterval(interval)
   }, [checkHealth, refreshSettings])
 
-  const setDevUserId = useCallback((id: string) => {
-    const cleanId = id.trim()
-    setDevUserIdState(cleanId)
-    setActiveDevUserId(cleanId)
-  }, [])
+  const setDevUserId = useCallback(
+    (id: string) => {
+      const cleanId = id.trim()
+      setDevUserIdState(cleanId)
+      setActiveDevUserId(cleanId)
+      setUserSettings(null)
+      setTargets(readCachedTargets(cleanId))
+    },
+    [readCachedTargets]
+  )
 
   const completeOnboarding = useCallback(
     async (data: OnboardingRequest): Promise<UserSettingsResponse> => {
@@ -175,15 +182,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return res
   }, [devUserId, applySettingsToState])
 
-  const updateTargets = useCallback((newTargets: Partial<DailyTargets>) => {
-    setTargets((prev) => {
-      const updated = { ...prev, ...newTargets }
-      if (typeof window !== 'undefined') {
-        localStorage.setItem(STORAGE_KEY_TARGETS, JSON.stringify(updated))
-      }
-      return updated
-    })
-  }, [])
+  const updateTargets = useCallback(
+    (newTargets: Partial<DailyTargets>) => {
+      setTargets((prev) => {
+        const updated = { ...prev, ...newTargets }
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(getTargetsStorageKey(devUserId), JSON.stringify(updated))
+        }
+        return updated
+      })
+    },
+    [devUserId]
+  )
 
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id))
