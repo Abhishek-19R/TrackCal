@@ -635,10 +635,10 @@ export const SettingsPage: FC = () => {
 
         {/* Rich Client-Side Gemini API Key Management Card */}
         <Card className="overflow-hidden">
-          <CardHeader className="border-b border-slate-100 bg-gradient-to-r from-emerald-50/60 via-white to-purple-50/40">
+          <CardHeader className="border-b border-slate-100 bg-gradient-to-r from-emerald-400/60 via- to-purple-350/40">
             <CardTitle>
               <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-emerald-100 text-emerald-700">
+                <div className="p-2 rounded-xl bg-emerald-300 text-emerald-700">
                   <KeyRound className="w-4 h-4" />
                 </div>
                 <span>Gemini AI Photo &amp; Chat (BYOK)</span>
